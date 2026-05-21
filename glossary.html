@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Darkside — Glossary</title>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    .gloss-hero {
+      min-height: 30vh;
+      display: flex; flex-direction: column; justify-content: flex-end;
+      padding: 72px 56px 52px;
+      border-bottom: 1px solid var(--border);
+      position: relative; overflow: hidden;
+    }
+    .gloss-hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 48px 48px; opacity: 0.3; pointer-events: none;
+    }
+    .gloss-hero-inner { position: relative; z-index: 1; display: flex; align-items: flex-end; justify-content: space-between; }
+    .gloss-hero h1 { font-size: 60px; font-weight: 400; color: var(--bright); letter-spacing: -2px; line-height: 1; }
+    .gloss-hero p  { font-size: 15px; color: var(--muted); margin-top: 14px; }
+    .gloss-hero-meta { font-size: 11px; color: var(--muted); letter-spacing: 1px; text-align: right; }
+
+    /* filter bar */
+    .filter-bar {
+      padding: 16px 56px;
+      border-bottom: 1px solid var(--border);
+      display: flex; gap: 8px; flex-wrap: wrap;
+      background: rgba(255,255,255,0.01);
+    }
+    .filter-btn {
+      padding: 6px 16px;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: 'Courier New', monospace;
+      font-size: 11px; letter-spacing: 1px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .filter-btn:hover, .filter-btn.active {
+      background: rgba(168,184,255,0.1);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* glossary grid */
+    .gloss-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-top: 1px solid var(--border);
+    }
+    .gloss-item {
+      padding: 32px 48px;
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      transition: background 0.25s;
+      position: relative; overflow: hidden;
+    }
+    .gloss-item:nth-child(even) { border-right: none; }
+    .gloss-item:hover { background: rgba(255,255,255,0.03); }
+    .gloss-item::before {
+      content: '';
+      position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+      background: var(--accent);
+      transform: scaleY(0); transform-origin: bottom;
+      transition: transform 0.3s ease;
+    }
+    .gloss-item:hover::before { transform: scaleY(1); }
+
+    .gloss-term {
+      font-size: 17px; color: var(--bright);
+      margin-bottom: 6px; letter-spacing: -0.3px;
+    }
+    .gloss-category {
+      font-size: 10px; color: var(--accent);
+      letter-spacing: 2px; margin-bottom: 12px;
+      display: inline-block;
+    }
+    .gloss-def {
+      font-size: 14px; color: var(--soft);
+      line-height: 1.8;
+    }
+    .gloss-example {
+      margin-top: 10px;
+      font-size: 12px; color: var(--muted);
+      font-style: italic; line-height: 1.7;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* hidden items (filtered out) */
+    .gloss-item.hidden { display: none; }
+
+    @media (max-width: 960px) {
+      .gloss-hero { padding: 56px 24px 36px; min-height: auto; }
+      .gloss-hero h1 { font-size: 38px; }
+      .gloss-hero-inner { flex-direction: column; align-items: flex-start; gap: 8px; }
+      .filter-bar { padding: 14px 24px; }
+      .gloss-grid { grid-template-columns: 1fr; }
+      .gloss-item { border-right: none; padding: 24px; }
+      .gloss-item:nth-child(even) { border-right: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <div class="star-layer star-layer-1"></div>
+  <div class="star-layer star-layer-2"></div>
+  <div class="star-layer star-layer-3"></div>
+  <div class="meteors">
+    <div class="meteor"></div><div class="meteor"></div><div class="meteor"></div>
+    <div class="meteor"></div><div class="meteor"></div><div class="meteor"></div>
+    <div class="meteor"></div><div class="meteor"></div><div class="meteor"></div>
+    <div class="meteor"></div><div class="meteor"></div><div class="meteor"></div>
+  </div>
+
+  <nav>
+    <a href="index.html" class="nav-logo">dark<span>side</span></a>
+    <ul class="nav-links">
+      <li><a href="index.html">home</a></li>
+      <li><a href="topics.html">topics</a></li>
+      <li><a href="inspiration.html">inspiration</a></li>
+      <li><a href="team.html">team</a></li>
+      <li><a href="contact.html">contact</a></li>
+      <li><a href="quiz.html">quiz</a></li>
+      <li><a href="glossary.html" class="active">glossary</a></li>
+      <li><a href="careers.html">careers</a></li>
+    </ul>
+    <div class="nav-status">
+      <div class="nav-dot"></div>
+      <span>25 terms</span>
+    </div>
+  </nav>
+
+  <div class="page-wrap">
+
+    <div class="gloss-hero">
+      <div class="gloss-hero-inner">
+        <div>
+          <h1>glossary</h1>
+          <p>25 key terms from AI and cybersecurity — defined clearly, no jargon.</p>
+        </div>
+        <div class="gloss-hero-meta">25 terms<br/>aiml · darkside</div>
+      </div>
+    </div>
+
+    <!-- Filter buttons — JavaScript filters the grid -->
+    <div class="filter-bar">
+      <button class="filter-btn active" onclick="filterGloss('all', this)">all (25)</button>
+      <button class="filter-btn" onclick="filterGloss('ai', this)">AI</button>
+      <button class="filter-btn" onclick="filterGloss('security', this)">cybersecurity</button>
+      <button class="filter-btn" onclick="filterGloss('attack', this)">attacks &amp; malware</button>
+      <button class="filter-btn" onclick="filterGloss('future', this)">future tech</button>
+    </div>
+
+    <div class="gloss-grid" id="glossGrid">
+
+      <!-- AI terms -->
+      <div class="gloss-item" data-cat="ai">
+        <div class="gloss-term">Artificial Intelligence (AI)</div>
+        <span class="gloss-category">AI</span>
+        <p class="gloss-def">the ability of a computer program to perform tasks that normally require human intelligence — like understanding language, recognising images, making decisions, or learning from experience.</p>
+        <p class="gloss-example">example: a spam filter that learns which emails you delete is using AI.</p>
+      </div>
+
+      <div class="gloss-item" data-cat="ai">
+        <div class="gloss-term">Machine Learning (ML)</div>
+        <span class="gloss-category">AI</span>
+        <p class="gloss-def">a type of AI where a system learns patterns from data without being explicitly programmed. the more data it sees, the better it gets. it is the engine behind most modern AI applications.</p>
+        <p class="gloss-example">example: Netflix recommendations get better over time because they learn from your watch history.</p>
+      </div>
+
+      <div class="gloss-item" data-cat="ai">
+        <div class="gloss-term">Neural Network</div>
+        <span class="gloss-category">AI</span>
+        <p class="gloss-def">a computing system loosely inspired by the human brain. it consists of layers of connected "neurons" (mathematical functions) that process data and pass results forward. deep learning uses many layers — hence "deep."</p>
+        <p class="gloss-example">example: face recognition on your phone uses a neural network trained on millions of face images.</p>
+      </div>
+
+      <div class="gloss-item" data-cat="ai">
+        <div class="gloss-term">Large Language Model (LLM)</div>
+        <span class="gloss-category">AI</span>
+        <p class="gloss-def">an AI model trained on billions of words of text that can understand and generate human language. LLMs learn the statistical relationships between words, allowing them to write, summarise, translate, and answer questions.</p>
+        <p class="gloss-example">example: ChatGPT, Google Gemini, and Claude are all LLMs.</p>
+      </div>
+
+      <div class="gloss-item" data-cat="ai">
+        <div class="gloss-term">Generative AI</div>
+        <span class="gloss-category">AI</span>
+        <p class="gloss-def">AI that can create new content — text, images, audio, video, or code — rather than just classifying or predicting. it learns the structure of existing content and generates new examples that look realistic.</p>
+        <p class="gloss-example">example: DALL·E generates images from text descriptions. ChatGPT generates text responses.</p>
+      </div>
+
+      <div class="gloss-item" data-cat="ai">
+        <div class="gloss-term">GAN (Generative Adversarial Network)</div>
+        <span class="gloss-category">AI</span>
+        <p class="gloss-def">a type of AI architecture where two networks compete — a generator creates fake content, a discriminator tries to spot it. they improve each other through competition until the fakes are indistinguishable from real.</p>
+        <p class="gloss-example">example: deepfakes are primarily created using GANs trained on video footage of real people.</p>
+      </div>
+
+      <div class="gloss-item" data-cat="ai">
+        <div class="gloss-term">Training Data</div>
+        <span class="gloss-category">AI</span>
+        <p class="gloss-def">the dataset used to teach an AI model. the quality, size, and diversity of training data directly determines how well the AI performs. biased or limited data leads to biased or limited AI.</p>
+        <p class="gloss-example">example: a facial recognition model trained mostly on one ethnicity will perform poorly on others — a real and documented problem.</p>
+      </div>
+
+      <!-- Cybersecurity terms -->
+      <div class="gloss-item" data-cat="security">
+        <div class="gloss-term">CIA Triad</div>
+        <span class="gloss-category">cybersecurity</span>
+        <p class="gloss-def">the three core principles of cybersecurity: Confidentiality (only authorised people can access data), Integrity (data is accurate and unchanged), and Availability (systems work when needed). every security decision maps to one of these.</p>
+        <p class="gloss-example">example: a ransomware attack violates Availability. a data leak violates Confidentiality.</p>
+      </div>
+
+      <div class="gloss-item" data-cat="security">
+        <div class="gloss-term">Encryption</div>
+        <span class="gloss-category">cybersecurity</span>
+        <p class="gloss-def">the process of scrambling data using a mathematical algorithm so that only someone with the correct key can read it. without the key, encrypted data looks like random noise. used to protect messages, files, and passwords.</p>
+        <p class="gloss-example">example: WhatsApp uses end-to-end encryption — even WhatsApp itself cannot read your messages.</p>
+      </div>
+
+      <div class="gloss-item" data-cat="security">
+        <div class="gloss-term">Two-Factor Authentication (2FA)</div>
+        <span class="gloss-category">cybersecurity</span>
+        <p class="gloss-def">a security method requiring two separate forms of verification to log in — typically something you know (password) plus something you have (a code on your phone). even if your password is stolen, the attacker cannot log in without the second factor.</p>
+        <p class="gloss-example">example: when Gmail sends a 6-digit code to your phone after you enter your password, that is 2FA.</p>
+      </div>
+
+      <div class="gloss-item" data-cat="security">
+        <div class="gloss-term">Firewall</div>
+        <span class="gloss-category">cybersecurity</span>
+        <p class="gloss-def">a security system that monitors and controls incoming and outgoing network traffic based on predefined rules. it acts as a barrier between a trusted internal network and untrusted external networks like the internet.</p>
+        <p class="gloss-example">example: your home router has a basic firewall that blocks unsolicited incoming connections from the internet.</p>
+      </div>
+
+      <div class="gloss-item" data-cat="security">
+        <div class="gloss-term">SIEM</div>
+        <span class="gloss-category">cybersecurity</span>
+        <p class="gloss-def">Security Information and Event Management. a system that collects, stores, and analyses security logs from across an entire network in real time. AI-powered SIEMs can detect attack patterns that humans would never notice in millions of log entries.</p>
+        <p class="gloss-example">example: Splunk and Microsoft Sentinel are widely used SIEM platforms in enterprise security teams.</p>
+      </div>
+
+      <div class="gloss-item" data-cat="security">
+        <div class="gloss-term">Zero-Day Vulnerability</div>
+        <span class="gloss-category">cybersecurity</span>
+        <p class="gloss-def">a software vulnerability that is unknown to the software vendor — and therefore has no patch yet. the name comes from the idea that developers have had "zero days" to fix it. zero-days are extremely valuable on both offensive and defensive markets.</p>
+        <p class="gloss-example">example: Stuxnet used four zero-day vulnerabilities simultaneously — an unprecedented attack on Iranian nuclear facilities.</p>
+      </div>
+
+      <div class="gloss-item" data-cat="security">
+        <div class="gloss-term">Social Engineering</div>
+        <span class="gloss-category">cybersecurity</span>
+        <p class="gloss-def">manipulating people psychologically rather than breaking technical systems. attackers exploit trust, urgency, fear, or authority to trick victims into revealing passwords, clicking links, or transferring money.</p>
+        <p class="gloss-example">example: a call pretending to be your bank asking you to "verify" your account number is social engineering.</p>
+      </div>
+
+      <!-- Attack / Malware terms -->
+      <div class="gloss-item" data-cat="attack">
+        <div class="gloss-term">Ransomware</div>
+        <span class="gloss-category">attacks &amp; malware</span>
+        <p class="gloss-def">malicious software that encrypts a victim's files and demands payment (usually in cryptocurrency) for the decryption key. it is one of the most financially damaging cyberattack types. even after paying, victims often do not recover all their data.</p>
+        <p class="gloss-example">example: WannaCry ransomware infected 200,000+ computers across 150 countries in 2017, including the UK's National Health Service.</p>
+      </div>
+
+      <div class="gloss-item" data-cat="attack">
+        <div class="gloss-term">Phishing</div>
+        <span class="gloss-category">attacks &amp; malware</span>
+        <p class="gloss-def">a deceptive attack where the attacker impersonates a trusted person or organisation (bank, employer, government) to trick the victim into revealing credentials, clicking a malicious link, or transferring money. spear phishing is a targeted version aimed at specific individuals.</p>
+        <p class="gloss-example">example: an email claiming to be from your university's IT department asking you to "reset your password" at a fake link.</p>
+      </div>
+
+      <div class="gloss-item" data-cat="attack">
+        <div class="gloss-term">Malware</div>
+        <span class="gloss-category">attacks &amp; malware</span>
+        <p class="gloss-def">short for malicious software — any program designed to harm a system, steal data, or gain unauthorised access. the umbrella term covers viruses, worms, trojans, ransomware, spyware, and adware. most malware enters through email attachments or fake downloads.</p>
+        <p class="gloss-example">example: a fake "cracked software" download that secretly installs a keylogger is malware.</p>
+      </div>
+
+      <div class="gloss-item" data-cat="attack">
+        <div class="gloss-term">Deepfake</div>
+        <span class="gloss-category">attacks &amp; malware</span>
+        <p class="gloss-def">AI-generated media — video, audio, or images — that convincingly depicts real people saying or doing things they never did. created using GANs or diffusion models trained on real footage. increasingly used for fraud, disinformation, and identity attacks.</p>
+        <p class="gloss-example">example: a $25M fraud in Hong Kong in 2024 where a finance worker was tricked by a deepfake video call impersonating his CFO.</p>
+      </div>
+
+      <div class="gloss-item" data-cat="attack">
+        <div class="gloss-term">DDoS Attack</div>
+        <span class="gloss-category">attacks &amp; malware</span>
+        <p class="gloss-def">Distributed Denial of Service — an attack where thousands of compromised computers simultaneously flood a website or server with traffic until it collapses under the load. the "distributed" part means the attack comes from many sources, making it hard to block.</p>
+        <p class="gloss-example">example: hacktivist groups regularly use DDoS attacks to take down government websites during political disputes.</p>
+      </div>
+
+      <div class="gloss-item" data-cat="attack">
+        <div class="gloss-term">Keylogger</div>
+        <span class="gloss-category">attacks &amp; malware</span>
+        <p class="gloss-def">software (or hardware) that secretly records every keystroke typed on a keyboard. used to steal passwords, credit card numbers, and private messages. the victim usually has no idea it is running.</p>
+        <p class="gloss-example">example: keyloggers are commonly found in malware distributed through fake "free software" downloads on unofficial websites.</p>
+      </div>
+
+      <!-- Future tech terms -->
+      <div class="gloss-item" data-cat="future">
+        <div class="gloss-term">Quantum Computing</div>
+        <span class="gloss-category">future tech</span>
+        <p class="gloss-def">a fundamentally different type of computing that uses quantum mechanical phenomena (superposition and entanglement) to process information. quantum computers can solve certain problems exponentially faster than classical computers — including breaking most current encryption.</p>
+        <p class="gloss-example">example: a quantum computer running Shor's algorithm could factor the large primes behind RSA encryption in minutes instead of billions of years.</p>
+      </div>
+
+      <div class="gloss-item" data-cat="future">
+        <div class="gloss-term">Post-Quantum Cryptography</div>
+        <span class="gloss-category">future tech</span>
+        <p class="gloss-def">new encryption methods designed to be secure against attacks from quantum computers. NIST (the US National Institute of Standards and Technology) finalised the first post-quantum encryption standards in 2024. organisations need to start migrating to these now.</p>
+        <p class="gloss-example">example: CRYSTALS-Kyber is one of the first NIST-approved post-quantum encryption algorithms.</p>
+      </div>
+
+      <div class="gloss-item" data-cat="future">
+        <div class="gloss-term">Anomaly Detection</div>
+        <span class="gloss-category">future tech</span>
+        <p class="gloss-def">an AI technique that learns what "normal" looks like in a system and flags anything that deviates from it. used in cybersecurity to detect unusual network traffic, login patterns, or user behaviour that might indicate a breach — often before any known attack signature is matched.</p>
+        <p class="gloss-example">example: if an employee who normally accesses 10 files per day suddenly accesses 10,000, anomaly detection flags it immediately.</p>
+      </div>
+
+      <div class="gloss-item" data-cat="future">
+        <div class="gloss-term">AI Red Teaming</div>
+        <span class="gloss-category">future tech</span>
+        <p class="gloss-def">the practice of using AI to simulate attacks on a system — finding vulnerabilities before real attackers do. red teams (attackers) and blue teams (defenders) use AI to probe and harden systems at speeds impossible for human-only teams.</p>
+        <p class="gloss-example">example: Anthropic, OpenAI, and Google all have dedicated red teams that try to "jailbreak" their own AI systems before public release.</p>
+      </div>
+
+      <div class="gloss-item" data-cat="future">
+        <div class="gloss-term">Autonomous Cyber Weapon</div>
+        <span class="gloss-category">future tech</span>
+        <p class="gloss-def">malicious code that can spread, adapt, and attack without human direction — using AI to find vulnerabilities, evade defences, and choose targets automatically. currently in research and early deployment by nation-states. raises serious ethical and legal questions.</p>
+        <p class="gloss-example">example: Stuxnet (2010) is the closest real-world example — it was designed to autonomously sabotage specific equipment without triggering defences.</p>
+      </div>
+
+    </div>
+
+  </div>
+
+  <footer>
+    <span>darkside · aiml · chitkara university · vaibhav · sujal</span>
+    <a href="careers.html">careers →</a>
+  </footer>
+
+  <script>
+    /* ── cursor ── */
+    const c = document.getElementById("cursor");
+    const r = document.getElementById("cursorRing");
+    let mx = 0, my = 0, rx = 0, ry = 0;
+    document.addEventListener("mousemove", function(e) { mx = e.clientX; my = e.clientY; });
+    function loop() {
+      c.style.left = mx + "px"; c.style.top = my + "px";
+      rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12;
+      r.style.left = rx + "px"; r.style.top = ry + "px";
+      requestAnimationFrame(loop);
+    }
+    loop();
+
+    /* ── filter glossary by category ──
+       When a filter button is clicked:
+       1. We get all .gloss-item elements
+       2. We check each item's data-cat attribute
+       3. If it matches the chosen category (or "all"), we show it
+       4. Otherwise we hide it
+    ── */
+    function filterGloss(category, clickedBtn) {
+      // Update which button looks active
+      var buttons = document.querySelectorAll(".filter-btn");
+      for (var i = 0; i < buttons.length; i++) {
+        buttons[i].classList.remove("active");
+      }
+      clickedBtn.classList.add("active");
+
+      // Show/hide glossary items
+      var items = document.querySelectorAll(".gloss-item");
+      for (var j = 0; j < items.length; j++) {
+        var itemCat = items[j].getAttribute("data-cat");
+        if (category === "all" || itemCat === category) {
+          items[j].classList.remove("hidden");
+        } else {
+          items[j].classList.add("hidden");
+        }
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Darkside — Career Paths</title>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    .career-hero {
+      min-height: 36vh;
+      display: flex; flex-direction: column; justify-content: flex-end;
+      padding: 72px 56px 52px;
+      border-bottom: 1px solid var(--border);
+      position: relative; overflow: hidden;
+    }
+    .career-hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 48px 48px; opacity: 0.3; pointer-events: none;
+    }
+    .career-hero-inner { position: relative; z-index: 1; display: flex; align-items: flex-end; justify-content: space-between; }
+    .career-hero h1 { font-size: 60px; font-weight: 400; color: var(--bright); letter-spacing: -2px; line-height: 1; }
+    .career-hero p  { font-size: 15px; color: var(--muted); margin-top: 14px; max-width: 560px; line-height: 1.7; }
+    .career-hero-meta { font-size: 11px; color: var(--muted); letter-spacing: 1px; text-align: right; }
+
+    /* demand strip */
+    .demand-strip {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      border-bottom: 1px solid var(--border);
+    }
+    .demand-cell {
+      padding: 32px 48px;
+      border-right: 1px solid var(--border);
+      transition: background 0.25s;
+      position: relative; overflow: hidden;
+    }
+    .demand-cell:last-child { border-right: none; }
+    .demand-cell:hover { background: var(--accent-dim); }
+    .demand-cell:hover .demand-num { color: var(--accent); }
+    .demand-num {
+      font-size: 32px; color: var(--bright); display: block;
+      letter-spacing: -1px; margin-bottom: 6px;
+      transition: color 0.25s;
+    }
+    .demand-label { font-size: 11px; color: var(--muted); line-height: 1.5; }
+
+    /* career role rows */
+    .role-row {
+      display: grid; grid-template-columns: 72px 1fr 340px;
+      border-bottom: 1px solid var(--border);
+      min-height: 200px;
+      transition: background 0.25s;
+      position: relative; overflow: hidden;
+    }
+    .role-row:hover { background: rgba(255,255,255,0.015); }
+    .role-row::after {
+      content: ''; position: absolute; top: 0; left: 72px; right: 0; height: 2px;
+      background: linear-gradient(90deg, var(--accent), transparent);
+      opacity: 0; transition: opacity 0.3s;
+    }
+    .role-row:hover::after { opacity: 1; }
+
+    .role-num {
+      display: flex; align-items: flex-start; justify-content: center;
+      padding-top: 36px;
+      font-size: 11px; color: rgba(168,184,255,0.35); letter-spacing: 2px;
+      border-right: 1px solid var(--border);
+      writing-mode: vertical-rl;
+    }
+
+    .role-main {
+      padding: 36px 48px;
+      border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .role-title-row { display: flex; align-items: center; gap: 16px; margin-bottom: 12px; }
+    .role-icon { font-size: 24px; }
+    .role-title { font-size: 20px; color: var(--bright); letter-spacing: -0.3px; }
+    .role-level { font-size: 11px; color: var(--accent); letter-spacing: 1.5px; margin-bottom: 14px; }
+    .role-desc { font-size: 14px; color: var(--soft); line-height: 1.85; margin-bottom: 18px; }
+    .role-skills-label { font-size: 10px; color: var(--muted); letter-spacing: 2px; margin-bottom: 10px; }
+    .role-skills { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .role-aside {
+      padding: 36px 40px;
+      display: flex; flex-direction: column; gap: 20px;
+      background: rgba(255,255,255,0.01);
+    }
+    .aside-block-label { font-size: 10px; color: var(--muted); letter-spacing: 2px; margin-bottom: 8px; }
+
+    .salary-range {
+      font-size: 22px; color: var(--bright); letter-spacing: -0.5px; display: block;
+      margin-bottom: 4px;
+    }
+    .salary-note { font-size: 12px; color: var(--soft); line-height: 1.6; }
+
+    .demand-bar-label { font-size: 11px; color: var(--soft); margin-bottom: 8px; }
+    .demand-bar-bg {
+      background: rgba(255,255,255,0.08);
+      height: 6px; border-radius: 3px;
+      margin-bottom: 6px;
+    }
+    .demand-bar-fill {
+      height: 6px; border-radius: 3px;
+      background: linear-gradient(90deg, var(--accent), rgba(168,184,255,0.4));
+    }
+    .demand-bar-pct { font-size: 10px; color: var(--muted); letter-spacing: 1px; }
+
+    .growth-list { display: flex; flex-direction: column; gap: 4px; }
+    .growth-item {
+      font-size: 12px; color: var(--soft); line-height: 1.6;
+      display: flex; gap: 8px;
+    }
+    .growth-item::before { content: '→'; color: var(--accent); flex-shrink: 0; }
+
+    /* roadmap section */
+    .roadmap-row {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      border-bottom: 1px solid var(--border);
+    }
+    .roadmap-cell {
+      padding: 36px 40px;
+      border-right: 1px solid var(--border);
+      position: relative;
+    }
+    .roadmap-cell:last-child { border-right: none; }
+    .roadmap-step {
+      font-size: 11px; color: var(--accent); letter-spacing: 2px;
+      margin-bottom: 10px; display: block;
+    }
+    .roadmap-title { font-size: 15px; color: var(--bright); margin-bottom: 12px; }
+    .roadmap-body { font-size: 13px; color: var(--soft); line-height: 1.8; }
+
+    /* india opportunity band */
+    .india-band {
+      border-bottom: 1px solid var(--border);
+      padding: 52px 56px;
+      background: rgba(168,184,255,0.025);
+      display: grid; grid-template-columns: 1fr 2fr; gap: 56px; align-items: center;
+    }
+    .india-band-label { font-size: 12px; color: var(--accent); letter-spacing: 2px; margin-bottom: 14px; }
+    .india-band-heading { font-size: 28px; color: var(--bright); letter-spacing: -0.5px; line-height: 1.2; margin-bottom: 8px; }
+    .india-band-sub { font-size: 13px; color: var(--muted); }
+    .india-band-body { font-size: 14px; color: var(--soft); line-height: 1.85; }
+
+    @media (max-width: 960px) {
+      .career-hero { padding: 56px 24px 36px; min-height: auto; }
+      .career-hero h1 { font-size: 38px; }
+      .career-hero-inner { flex-direction: column; align-items: flex-start; gap: 8px; }
+      .demand-strip { grid-template-columns: 1fr 1fr; }
+      .demand-cell { padding: 24px; border-bottom: 1px solid var(--border); }
+      .role-row { grid-template-columns: 1fr; }
+      .role-num { display: none; }
+      .role-main { border-right: none; border-bottom: 1px solid var(--border); padding: 28px 24px; }
+      .role-aside { padding: 24px; }
+      .roadmap-row { grid-template-columns: 1fr 1fr; }
+      .roadmap-cell { padding: 24px; border-bottom: 1px solid var(--border); }
+      .india-band { grid-template-columns: 1fr; gap: 24px; padding: 36px 24px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <div class="star-layer star-layer-1"></div>
+  <div class="star-layer star-layer-2"></div>
+  <div class="star-layer star-layer-3"></div>
+  <div class="meteors">
+    <div class="meteor"></div><div class="meteor"></div><div class="meteor"></div>
+    <div class="meteor"></div><div class="meteor"></div><div class="meteor"></div>
+    <div class="meteor"></div><div class="meteor"></div><div class="meteor"></div>
+    <div class="meteor"></div><div class="meteor"></div><div class="meteor"></div>
+  </div>
+
+  <nav>
+    <a href="index.html" class="nav-logo">dark<span>side</span></a>
+    <ul class="nav-links">
+      <li><a href="index.html">home</a></li>
+      <li><a href="topics.html">topics</a></li>
+      <li><a href="inspiration.html">inspiration</a></li>
+      <li><a href="team.html">team</a></li>
+      <li><a href="contact.html">contact</a></li>
+      <li><a href="quiz.html">quiz</a></li>
+      <li><a href="glossary.html">glossary</a></li>
+      <li><a href="careers.html" class="active">careers</a></li>
+    </ul>
+    <div class="nav-status">
+      <div class="nav-dot"></div>
+      <span>6 roles</span>
+    </div>
+  </nav>
+
+  <div class="page-wrap">
+
+    <div class="career-hero">
+      <div class="career-hero-inner">
+        <div>
+          <h1>career paths</h1>
+          <p>the jobs waiting at the intersection of AI and cybersecurity — what they do, what skills they need, and what they pay in India.</p>
+        </div>
+        <div class="career-hero-meta">6 roles<br/>aiml · darkside</div>
+      </div>
+    </div>
+
+    <!-- demand stats -->
+    <div class="demand-strip">
+      <div class="demand-cell">
+        <span class="demand-num">4M+</span>
+        <span class="demand-label">unfilled cybersecurity jobs worldwide right now</span>
+      </div>
+      <div class="demand-cell">
+        <span class="demand-num">60%</span>
+        <span class="demand-label">projected growth in AI & security jobs in India by 2027</span>
+      </div>
+      <div class="demand-cell">
+        <span class="demand-num">₹8–40L</span>
+        <span class="demand-label">annual salary range for entry-to-senior roles in India</span>
+      </div>
+      <div class="demand-cell">
+        <span class="demand-num">#3</span>
+        <span class="demand-label">India's global rank for cybersecurity talent demand (2024)</span>
+      </div>
+    </div>
+
+    <!-- India opportunity band -->
+    <div class="india-band">
+      <div>
+        <div class="india-band-label">why this matters now</div>
+        <div class="india-band-heading">India is becoming a global cybersecurity hub.</div>
+        <div class="india-band-sub">and it needs AIML graduates to lead it.</div>
+      </div>
+      <p class="india-band-body">India reported over 1.4 million cybercrime cases in 2023. the government has launched the National Cyber Security Policy and I4C (Indian Cyber Crime Coordination Centre) to coordinate response — but both need technically trained people. companies like Tata Consultancy Services, Infosys, HCL, and Wipro all have large dedicated cybersecurity divisions actively hiring AIML graduates. global firms including IBM Security, Palo Alto Networks, and CrowdStrike also have major India offices. the combination of AI and security expertise is the rarest and most valuable skill combination in the current job market.</p>
+    </div>
+
+    <div class="label-row">
+      <span class="label">roles to know</span>
+    </div>
+
+    <!-- Role 1 -->
+    <div class="role-row">
+      <div class="role-num">01</div>
+      <div class="role-main">
+        <div>
+          <div class="role-title-row">
+            <span class="role-icon">🛡️</span>
+            <div class="role-title">AI Security Engineer</div>
+          </div>
+          <div class="role-level">entry to mid-level · high demand</div>
+          <p class="role-desc">builds and maintains AI-powered security systems — training models to detect threats, writing automation scripts for incident response, and integrating AI tools into existing security infrastructure. this role sits exactly at the intersection of machine learning and security operations. you need both — which is exactly what AIML programs teach.</p>
+          <div class="role-skills-label">core skills needed</div>
+          <div class="role-skills">
+            <span class="tag">Python</span>
+            <span class="tag">machine learning</span>
+            <span class="tag">network security</span>
+            <span class="tag">SIEM tools</span>
+            <span class="tag">anomaly detection</span>
+            <span class="tag">Linux</span>
+          </div>
+        </div>
+      </div>
+      <div class="role-aside">
+        <div>
+          <div class="aside-block-label">india salary range</div>
+          <span class="salary-range">₹8 – 22 LPA</span>
+          <p class="salary-note">entry level starts around ₹8L. 3 years experience pushes it to ₹18–22L at top firms. MNCs pay 30–40% more than domestic companies.</p>
+        </div>
+        <div>
+          <div class="aside-block-label">job market demand</div>
+          <div class="demand-bar-label">current openings in India</div>
+          <div class="demand-bar-bg"><div class="demand-bar-fill" style="width:85%"></div></div>
+          <div class="demand-bar-pct">very high — 85th percentile</div>
+        </div>
+        <div>
+          <div class="aside-block-label">top hirers</div>
+          <div class="growth-list">
+            <div class="growth-item">IBM Security India</div>
+            <div class="growth-item">Tata Consultancy Services</div>
+            <div class="growth-item">Palo Alto Networks (Pune)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Role 2 -->
+    <div class="role-row">
+      <div class="role-num">02</div>
+      <div class="role-main">
+        <div>
+          <div class="role-title-row">
+            <span class="role-icon">🔍</span>
+            <div class="role-title">Threat Intelligence Analyst</div>
+          </div>
+          <div class="role-level">entry to mid-level · fast growing</div>
+          <p class="role-desc">researches and analyses emerging cyberattack techniques, threat actors, and vulnerability trends. uses AI tools to process massive amounts of threat data from dark web monitoring, honeypots, and security feeds. writes reports that help organisations understand what is coming before it arrives. strong in both writing and data analysis.</p>
+          <div class="role-skills-label">core skills needed</div>
+          <div class="role-skills">
+            <span class="tag">OSINT</span>
+            <span class="tag">data analysis</span>
+            <span class="tag">Python scripting</span>
+            <span class="tag">threat modelling</span>
+            <span class="tag">report writing</span>
+            <span class="tag">MITRE ATT&CK</span>
+          </div>
+        </div>
+      </div>
+      <div class="role-aside">
+        <div>
+          <div class="aside-block-label">india salary range</div>
+          <span class="salary-range">₹7 – 18 LPA</span>
+          <p class="salary-note">one of the most in-demand entry-level roles. government agencies (CERT-In, DRDO) and banks both actively hire. certifications like CEH and CompTIA CySA+ significantly boost starting salary.</p>
+        </div>
+        <div>
+          <div class="aside-block-label">job market demand</div>
+          <div class="demand-bar-label">current openings in India</div>
+          <div class="demand-bar-bg"><div class="demand-bar-fill" style="width:78%"></div></div>
+          <div class="demand-bar-pct">high — 78th percentile</div>
+        </div>
+        <div>
+          <div class="aside-block-label">top hirers</div>
+          <div class="growth-list">
+            <div class="growth-item">CERT-In (Indian Government)</div>
+            <div class="growth-item">Infosys Cyber Defence</div>
+            <div class="growth-item">CrowdStrike India</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Role 3 -->
+    <div class="role-row">
+      <div class="role-num">03</div>
+      <div class="role-main">
+        <div>
+          <div class="role-title-row">
+            <span class="role-icon">💥</span>
+            <div class="role-title">Ethical Hacker / Penetration Tester</div>
+          </div>
+          <div class="role-level">mid-level · high salary ceiling</div>
+          <p class="role-desc">paid to break into systems — legally. penetration testers simulate real attacks on a company's networks, applications, and physical security to find vulnerabilities before real attackers do. increasingly uses AI tools to automate reconnaissance and exploit generation. one of the highest-paying technical roles in Indian cybersecurity.</p>
+          <div class="role-skills-label">core skills needed</div>
+          <div class="role-skills">
+            <span class="tag">Kali Linux</span>
+            <span class="tag">Metasploit</span>
+            <span class="tag">web app security</span>
+            <span class="tag">network protocols</span>
+            <span class="tag">scripting (Python/Bash)</span>
+            <span class="tag">CEH / OSCP cert</span>
+          </div>
+        </div>
+      </div>
+      <div class="role-aside">
+        <div>
+          <div class="aside-block-label">india salary range</div>
+          <span class="salary-range">₹10 – 35 LPA</span>
+          <p class="salary-note">OSCP (Offensive Security Certified Professional) certification is the gold standard and can double starting salary. top bug bounty hunters in India earn ₹50L+ annually from programs run by Google, Microsoft, and Apple.</p>
+        </div>
+        <div>
+          <div class="aside-block-label">job market demand</div>
+          <div class="demand-bar-label">current openings in India</div>
+          <div class="demand-bar-bg"><div class="demand-bar-fill" style="width:72%"></div></div>
+          <div class="demand-bar-pct">high — 72nd percentile</div>
+        </div>
+        <div>
+          <div class="aside-block-label">top hirers</div>
+          <div class="growth-list">
+            <div class="growth-item">HCL Technologies</div>
+            <div class="growth-item">Wipro CyberDefense</div>
+            <div class="growth-item">Deloitte India</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Role 4 -->
+    <div class="role-row">
+      <div class="role-num">04</div>
+      <div class="role-main">
+        <div>
+          <div class="role-title-row">
+            <span class="role-icon">🤖</span>
+            <div class="role-title">ML Engineer (Security Focus)</div>
+          </div>
+          <div class="role-level">mid-level · highest salary ceiling</div>
+          <p class="role-desc">builds the machine learning pipelines that power security products — training classifiers to detect malware, building NLP models to analyse phishing emails, developing anomaly detection systems. this is a pure ML engineering role applied specifically to security problems. the rarest and most highly compensated combination in the market right now.</p>
+          <div class="role-skills-label">core skills needed</div>
+          <div class="role-skills">
+            <span class="tag">Python</span>
+            <span class="tag">TensorFlow / PyTorch</span>
+            <span class="tag">NLP</span>
+            <span class="tag">feature engineering</span>
+            <span class="tag">MLOps</span>
+            <span class="tag">security datasets</span>
+          </div>
+        </div>
+      </div>
+      <div class="role-aside">
+        <div>
+          <div class="aside-block-label">india salary range</div>
+          <span class="salary-range">₹15 – 40 LPA</span>
+          <p class="salary-note">the highest-paying entry point in this field. startups and US-based product companies pay 40–60% more than service companies. remote roles for US firms paying in USD are increasingly available.</p>
+        </div>
+        <div>
+          <div class="aside-block-label">job market demand</div>
+          <div class="demand-bar-label">current openings in India</div>
+          <div class="demand-bar-bg"><div class="demand-bar-fill" style="width:65%"></div></div>
+          <div class="demand-bar-pct">growing — 65th percentile</div>
+        </div>
+        <div>
+          <div class="aside-block-label">top hirers</div>
+          <div class="growth-list">
+            <div class="growth-item">Microsoft India (Hyderabad)</div>
+            <div class="growth-item">Darktrace India</div>
+            <div class="growth-item">AI security startups</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Role 5 -->
+    <div class="role-row">
+      <div class="role-num">05</div>
+      <div class="role-main">
+        <div>
+          <div class="role-title-row">
+            <span class="role-icon">🔬</span>
+            <div class="role-title">AI Safety / Ethics Researcher</div>
+          </div>
+          <div class="role-level">research / senior · emerging field</div>
+          <p class="role-desc">studies the risks and failure modes of AI systems — what happens when they are misused, biased, or deployed without oversight. works on alignment (making AI behave as intended), red teaming (finding failure modes), and policy. one of the fastest-growing research fields globally. IITs and IIITs are building dedicated centres. global labs like Anthropic, OpenAI, and DeepMind hire from India.</p>
+          <div class="role-skills-label">core skills needed</div>
+          <div class="role-skills">
+            <span class="tag">ML research</span>
+            <span class="tag">interpretability</span>
+            <span class="tag">AI policy</span>
+            <span class="tag">ethics frameworks</span>
+            <span class="tag">academic writing</span>
+            <span class="tag">PhD preferred</span>
+          </div>
+        </div>
+      </div>
+      <div class="role-aside">
+        <div>
+          <div class="aside-block-label">india salary range</div>
+          <span class="salary-range">₹12 – 30 LPA</span>
+          <p class="salary-note">domestic research roles pay ₹12–18L. international lab roles (remote or relocated) pay $80K–$200K USD. this is a long-term high-ceiling career requiring postgraduate study.</p>
+        </div>
+        <div>
+          <div class="aside-block-label">job market demand</div>
+          <div class="demand-bar-label">current openings globally</div>
+          <div class="demand-bar-bg"><div class="demand-bar-fill" style="width:55%"></div></div>
+          <div class="demand-bar-pct">emerging — growing 40% YoY</div>
+        </div>
+        <div>
+          <div class="aside-block-label">pathways</div>
+          <div class="growth-list">
+            <div class="growth-item">IIT research labs</div>
+            <div class="growth-item">Anthropic, OpenAI, DeepMind</div>
+            <div class="growth-item">government AI policy bodies</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Role 6 -->
+    <div class="role-row">
+      <div class="role-num">06</div>
+      <div class="role-main">
+        <div>
+          <div class="role-title-row">
+            <span class="role-icon">🌐</span>
+            <div class="role-title">Security Operations Centre (SOC) Analyst</div>
+          </div>
+          <div class="role-level">entry-level · large volume of openings</div>
+          <p class="role-desc">the most accessible entry point into cybersecurity. SOC analysts monitor security alerts 24/7, investigate incidents, and escalate threats. modern SOCs run AI-powered dashboards that surface alerts automatically — analysts need to understand the AI output and decide what to do with it. high volume of openings makes this the most reliable first job in the field.</p>
+          <div class="role-skills-label">core skills needed</div>
+          <div class="role-skills">
+            <span class="tag">SIEM platforms</span>
+            <span class="tag">incident response</span>
+            <span class="tag">log analysis</span>
+            <span class="tag">network basics</span>
+            <span class="tag">CompTIA Security+</span>
+            <span class="tag">shift work readiness</span>
+          </div>
+        </div>
+      </div>
+      <div class="role-aside">
+        <div>
+          <div class="aside-block-label">india salary range</div>
+          <span class="salary-range">₹5 – 14 LPA</span>
+          <p class="salary-note">lowest starting salary in this list but the most openings. most professionals move into specialised roles (threat intelligence, pen testing) within 2–3 years. treat it as a paid training ground.</p>
+        </div>
+        <div>
+          <div class="aside-block-label">job market demand</div>
+          <div class="demand-bar-label">current openings in India</div>
+          <div class="demand-bar-bg"><div class="demand-bar-fill" style="width:92%"></div></div>
+          <div class="demand-bar-pct">very high — 92nd percentile</div>
+        </div>
+        <div>
+          <div class="aside-block-label">top hirers</div>
+          <div class="growth-list">
+            <div class="growth-item">all major Indian IT firms</div>
+            <div class="growth-item">banks &amp; financial services</div>
+            <div class="growth-item">government agencies</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Roadmap -->
+    <div class="label-row">
+      <span class="label">your roadmap as an aiml student</span>
+    </div>
+    <div class="roadmap-row">
+      <div class="roadmap-cell">
+        <span class="roadmap-step">year 1 — now</span>
+        <div class="roadmap-title">build the foundation</div>
+        <p class="roadmap-body">Python fluency, basic networking (TCP/IP, HTTP, DNS), how encryption works, and the fundamentals of machine learning. do the free Google Cybersecurity Certificate or IBM Cybersecurity Analyst course on Coursera. understand the CIA triad deeply — everything builds from there.</p>
+      </div>
+      <div class="roadmap-cell">
+        <span class="roadmap-step">year 2</span>
+        <div class="roadmap-title">get hands-on</div>
+        <p class="roadmap-body">build projects: a malware classifier, a phishing email detector, or a network anomaly detection script. practise on TryHackMe or HackTheBox (free platforms). get CompTIA Security+ or CEH certified — these open doors at every company on this page. contribute to CTF (capture the flag) competitions.</p>
+      </div>
+      <div class="roadmap-cell">
+        <span class="roadmap-step">year 3</span>
+        <div class="roadmap-title">specialise &amp; intern</div>
+        <p class="roadmap-body">choose your direction — offensive (pen testing), defensive (SOC/SIEM), or ML engineering. intern with a company in your chosen path. start a portfolio on GitHub. if research interests you, connect with faculty working on AI safety or security at IITs. apply for bug bounty programs to build real proof of skill.</p>
+      </div>
+      <div class="roadmap-cell">
+        <span class="roadmap-step">year 4 &amp; beyond</span>
+        <div class="roadmap-title">enter the field</div>
+        <p class="roadmap-body">target roles matching your specialisation. for ML engineering or research, consider a master's degree — it significantly increases salary ceiling and access to global roles. the cybersecurity field promotes fast: strong performers move from analyst to senior engineer in 2–3 years. keep learning — this field changes every 6 months.</p>
+      </div>
+    </div>
+
+    <!-- certifications strip -->
+    <div class="label-row">
+      <span class="label">certifications worth getting</span>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--border);border-top:none;margin-bottom:1px;">
+      <div style="padding:28px 40px;border-right:1px solid var(--border);">
+        <div style="font-size:11px;color:var(--accent);letter-spacing:2px;margin-bottom:8px;">entry level</div>
+        <div style="font-size:15px;color:var(--bright);margin-bottom:10px;">CompTIA Security+</div>
+        <p style="font-size:13px;color:var(--soft);line-height:1.7;">the most widely recognised entry-level security cert. accepted by the US Department of Defense. cost: ~$400 USD. study time: 2–3 months. opens doors at virtually every security employer.</p>
+      </div>
+      <div style="padding:28px 40px;border-right:1px solid var(--border);">
+        <div style="font-size:11px;color:var(--accent);letter-spacing:2px;margin-bottom:8px;">offensive security</div>
+        <div style="font-size:15px;color:var(--bright);margin-bottom:10px;">OSCP (Offensive Security)</div>
+        <p style="font-size:13px;color:var(--soft);line-height:1.7;">the hardest and most respected penetration testing cert. a 24-hour practical exam where you must hack real machines. cost: ~$1,499 USD. many Indian employers consider it equivalent to 2 years of experience.</p>
+      </div>
+      <div style="padding:28px 40px;">
+        <div style="font-size:11px;color:var(--accent);letter-spacing:2px;margin-bottom:8px;">cloud &amp; AI security</div>
+        <div style="font-size:15px;color:var(--bright);margin-bottom:10px;">AWS / Google Cloud Security</div>
+        <p style="font-size:13px;color:var(--soft);line-height:1.7;">as most infrastructure moves to cloud, cloud security expertise is increasingly essential. AWS Certified Security Specialty and Google Professional Cloud Security Engineer are both highly valued and pair perfectly with an AIML background.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <footer>
+    <span>darkside · aiml · chitkara university · vaibhav · sujal</span>
+    <a href="quiz.html">take the quiz →</a>
+  </footer>
+
+  <script>
+    const c = document.getElementById("cursor");
+    const r = document.getElementById("cursorRing");
+    let mx = 0, my = 0, rx = 0, ry = 0;
+    document.addEventListener("mousemove", function(e) { mx = e.clientX; my = e.clientY; });
+    function loop() {
+      c.style.left = mx + "px"; c.style.top = my + "px";
+      rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12;
+      r.style.left = rx + "px"; r.style.top = ry + "px";
+      requestAnimationFrame(loop);
+    }
+    loop();
+  </script>
+</body>
+</html>

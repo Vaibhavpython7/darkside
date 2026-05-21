@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Darkside — Contact</title>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    .contact-hero {
+      min-height: 36vh;
+      display: flex; flex-direction: column; justify-content: flex-end;
+      padding: 72px 56px 52px;
+      border-bottom: 1px solid var(--border);
+      position: relative; overflow: hidden;
+    }
+    .contact-hero h1 { font-size: 56px; font-weight: 400; color: var(--bright); letter-spacing: -2px; line-height: 1; }
+    .contact-hero p  { font-size: 12px; color: var(--muted); margin-top: 14px; max-width: 400px; line-height: 1.7; }
+
+    /* main contact layout — full bleed two col */
+    .contact-main {
+      display: grid; grid-template-columns: 1fr 1.6fr;
+      border-bottom: 1px solid var(--border);
+      min-height: 480px;
+    }
+    .contact-left {
+      padding: 56px 56px;
+      border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 48px;
+      background: rgba(255,255,255,0.01);
+    }
+    .contact-right {
+      padding: 56px 56px;
+    }
+
+    .contact-block-label { font-size: 10px; color: var(--muted); letter-spacing: 2px; margin-bottom: 14px; }
+    .contact-block-text  { font-size: 13px; color: var(--soft); line-height: 1.85; }
+
+    .contact-list { display: flex; flex-direction: column; gap: 0; }
+    .contact-list-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 0; border-bottom: 1px solid var(--border);
+      font-size: 12px;
+    }
+    .contact-list-item:last-child { border-bottom: none; }
+    .contact-list-name  { color: var(--bright); }
+    .contact-list-role  { color: var(--muted); font-size: 10px; letter-spacing: 1px; }
+
+    /* bottom info strip */
+    .contact-strip {
+      display: grid; grid-template-columns: 1fr 1fr 1fr;
+      border-bottom: 1px solid var(--border);
+    }
+    .contact-strip-cell {
+      padding: 40px 56px; border-right: 1px solid var(--border);
+      transition: background 0.25s;
+    }
+    .contact-strip-cell:last-child { border-right: none; }
+    .contact-strip-cell:hover { background: rgba(255,255,255,0.015); }
+    .strip-label { font-size: 10px; color: var(--muted); letter-spacing: 2px; margin-bottom: 10px; }
+    .strip-value { font-size: 14px; color: var(--bright); margin-bottom: 6px; }
+    .strip-sub   { font-size: 11px; color: var(--soft); }
+
+    @media (max-width: 960px) {
+      .contact-hero { padding: 56px 24px 36px; min-height: auto; }
+      .contact-hero h1 { font-size: 36px; }
+      .contact-main { grid-template-columns: 1fr; }
+      .contact-left { padding: 36px 24px; border-right: none; border-bottom: 1px solid var(--border); }
+      .contact-right { padding: 36px 24px; }
+      .contact-strip { grid-template-columns: 1fr; }
+      .contact-strip-cell { padding: 28px 24px; border-right: none; border-bottom: 1px solid var(--border); }
+      .form-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <div class="star-layer star-layer-1"></div>
+  <div class="star-layer star-layer-2"></div>
+  <div class="star-layer star-layer-3"></div>
+  <div class="meteors">
+    <div class="meteor"></div><div class="meteor"></div><div class="meteor"></div>
+    <div class="meteor"></div><div class="meteor"></div><div class="meteor"></div>
+    <div class="meteor"></div><div class="meteor"></div><div class="meteor"></div>
+    <div class="meteor"></div><div class="meteor"></div><div class="meteor"></div>
+  </div>
+
+  <nav>
+    <a href="index.html" class="nav-logo">dark<span>side</span></a>
+    <ul class="nav-links">
+      <li><a href="index.html">home</a></li>
+      <li><a href="topics.html">topics</a></li>
+      <li><a href="inspiration.html">inspiration</a></li>
+      <li><a href="team.html">team</a></li>
+      <li><a href="contact.html" class="active">contact</a></li>
+      <li><a href="quiz.html">quiz</a></li>
+      <li><a href="glossary.html">glossary</a></li>
+      <li><a href="careers.html">careers</a></li>
+    </ul>
+    <div class="nav-status">
+      <div class="nav-dot"></div>
+      <span>say hello</span>
+    </div>
+  </nav>
+
+  <div class="page-wrap">
+
+    <div class="contact-hero">
+      <h1>say hello.</h1>
+      <p>fill in the form and we'll get back to you. or just reach out to any of us directly — we'd love to hear what you think.</p>
+    </div>
+
+    <div class="contact-main">
+      <div class="contact-left">
+        <div>
+          <div class="contact-block-label">about</div>
+          <p class="contact-block-text">a student project from the AIML program at chitkara university. if you have feedback, questions, or just want to say hi — we'd genuinely love to hear from you.</p>
+        </div>
+        <div>
+          <div class="contact-block-label">the team</div>
+          <div class="contact-list">
+            <div class="contact-list-item">
+              <span class="contact-list-name">Vaibhav Rathore</span>
+              <span class="contact-list-role">content & research</span>
+            </div>
+            <div class="contact-list-item">
+              <span class="contact-list-name">Sujal Verma</span>
+              <span class="contact-list-role">structure & logic</span>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="contact-block-label">institution</div>
+          <p class="contact-block-text">AIML — Chitkara University<br/>Rajpura, Punjab, India</p>
+        </div>
+      </div>
+
+      <div class="contact-right">
+        <form onsubmit="return false;">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">name</label>
+              <input class="form-input" type="text" placeholder="your name"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">email</label>
+              <input class="form-input" type="email" placeholder="your email"/>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">subject</label>
+            <input class="form-input" type="text" placeholder="what's this about?"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">message</label>
+            <textarea class="form-textarea" placeholder="what's on your mind..."></textarea>
+          </div>
+          <button class="form-submit" type="submit">send message →</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="contact-strip">
+      <div class="contact-strip-cell">
+        <div class="strip-label">course</div>
+        <div class="strip-value">web development</div>
+        <div class="strip-sub">evaluation 01 — HTML & CSS</div>
+      </div>
+      <div class="contact-strip-cell">
+        <div class="strip-label">program</div>
+        <div class="strip-value">AIML</div>
+        <div class="strip-sub">Chitkara University, Rajpura</div>
+      </div>
+      <div class="contact-strip-cell">
+        <div class="strip-label">project</div>
+        <div class="strip-value">darkside</div>
+        <div class="strip-sub">AI & cybersecurity — 2025</div>
+      </div>
+    </div>
+
+  </div>
+
+  <footer>
+    <span>darkside · aiml · chitkara university · vaibhav · sujal</span>
+    <a href="index.html">home →</a>
+  </footer>
+
+  <script>
+    const c = document.getElementById("cursor");
+    const r = document.getElementById("cursorRing");
+    let mx = 0, my = 0, rx = 0, ry = 0;
+    document.addEventListener("mousemove", e => { mx = e.clientX; my = e.clientY; });
+    function loop() {
+      c.style.left = mx + "px"; c.style.top = my + "px";
+      rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12;
+      r.style.left = rx + "px"; r.style.top = ry + "px";
+      requestAnimationFrame(loop);
+    }
+    loop();
+  </script>
+</body>
+</html>

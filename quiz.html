@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Darkside — Quiz</title>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    /* --- Quiz Page Styles --- */
+
+    .quiz-hero {
+      min-height: 30vh;
+      display: flex; flex-direction: column; justify-content: flex-end;
+      padding: 72px 56px 52px;
+      border-bottom: 1px solid var(--border);
+    }
+    .quiz-hero h1 { font-size: 60px; font-weight: 400; color: var(--bright); letter-spacing: -2px; line-height: 1; }
+    .quiz-hero p  { font-size: 15px; color: var(--muted); margin-top: 14px; }
+
+    /* --- Quiz container --- */
+    .quiz-wrap {
+      max-width: 820px;
+      margin: 56px auto;
+      padding: 0 40px 80px;
+    }
+
+    /* progress bar */
+    .progress-bar-bg {
+      background: rgba(255,255,255,0.08);
+      border-radius: 4px;
+      height: 6px;
+      margin-bottom: 10px;
+    }
+    .progress-bar-fill {
+      height: 6px;
+      background: var(--accent);
+      border-radius: 4px;
+      width: 0%;
+      transition: width 0.4s ease;
+    }
+    .progress-text {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 36px;
+      letter-spacing: 1px;
+    }
+
+    /* question card */
+    .question-card {
+      border: 1px solid var(--border);
+      padding: 40px;
+      margin-bottom: 28px;
+      background: rgba(255,255,255,0.03);
+    }
+    .question-num {
+      font-size: 11px;
+      color: var(--accent);
+      letter-spacing: 2px;
+      margin-bottom: 14px;
+      display: block;
+    }
+    .question-text {
+      font-size: 18px;
+      color: var(--bright);
+      line-height: 1.5;
+      margin-bottom: 28px;
+    }
+
+    /* answer options */
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 14px 20px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      color: var(--white);
+      font-family: 'Courier New', monospace;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s, color 0.2s;
+      letter-spacing: 0.3px;
+      line-height: 1.5;
+    }
+    .option-btn:hover {
+      background: rgba(168,184,255,0.08);
+      border-color: var(--accent);
+      color: var(--bright);
+    }
+
+    /* correct / wrong states */
+    .option-btn.correct {
+      background: rgba(109,186,138,0.18);
+      border-color: #6dba8a;
+      color: #6dba8a;
+    }
+    .option-btn.wrong {
+      background: rgba(255,100,100,0.14);
+      border-color: #ff6464;
+      color: #ff6464;
+    }
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    /* feedback text */
+    .feedback {
+      margin-top: 18px;
+      font-size: 13px;
+      line-height: 1.7;
+      color: var(--soft);
+      display: none;
+      padding: 14px 18px;
+      border-left: 3px solid var(--accent);
+      background: rgba(168,184,255,0.05);
+    }
+
+    /* next button */
+    .next-btn {
+      margin-top: 24px;
+      padding: 12px 32px;
+      background: transparent;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      font-family: 'Courier New', monospace;
+      font-size: 13px;
+      letter-spacing: 1.5px;
+      cursor: pointer;
+      display: none;
+      transition: background 0.2s, color 0.2s;
+    }
+    .next-btn:hover {
+      background: rgba(168,184,255,0.1);
+      color: var(--bright);
+    }
+
+    /* result screen */
+    .result-screen {
+      border: 1px solid var(--border);
+      padding: 56px 40px;
+      text-align: center;
+      background: rgba(255,255,255,0.03);
+      display: none;
+    }
+    .result-score {
+      font-size: 72px;
+      color: var(--accent);
+      letter-spacing: -3px;
+      line-height: 1;
+      margin-bottom: 16px;
+    }
+    .result-label {
+      font-size: 14px;
+      color: var(--muted);
+      letter-spacing: 2px;
+      margin-bottom: 32px;
+    }
+    .result-msg {
+      font-size: 16px;
+      color: var(--soft);
+      line-height: 1.75;
+      max-width: 500px;
+      margin: 0 auto 36px;
+    }
+    .restart-btn {
+      padding: 13px 36px;
+      background: transparent;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      font-family: 'Courier New', monospace;
+      font-size: 13px;
+      letter-spacing: 1.5px;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+    .restart-btn:hover {
+      background: rgba(168,184,255,0.1);
+      color: var(--bright);
+    }
+
+    @media (max-width: 960px) {
+      .quiz-hero { padding: 56px 24px 36px; min-height: auto; }
+      .quiz-hero h1 { font-size: 38px; }
+      .quiz-wrap { padding: 0 24px 60px; margin-top: 36px; }
+      .question-card { padding: 28px 20px; }
+      .question-text { font-size: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <div class="star-layer star-layer-1"></div>
+  <div class="star-layer star-layer-2"></div>
+  <div class="star-layer star-layer-3"></div>
+  <div class="meteors">
+    <div class="meteor"></div><div class="meteor"></div><div class="meteor"></div>
+    <div class="meteor"></div><div class="meteor"></div><div class="meteor"></div>
+    <div class="meteor"></div><div class="meteor"></div><div class="meteor"></div>
+    <div class="meteor"></div><div class="meteor"></div><div class="meteor"></div>
+  </div>
+
+  <nav>
+    <a href="index.html" class="nav-logo">dark<span>side</span></a>
+    <ul class="nav-links">
+      <li><a href="index.html">home</a></li>
+      <li><a href="topics.html">topics</a></li>
+      <li><a href="inspiration.html">inspiration</a></li>
+      <li><a href="team.html">team</a></li>
+      <li><a href="contact.html">contact</a></li>
+      <li><a href="quiz.html" class="active">quiz</a></li>
+      <li><a href="glossary.html">glossary</a></li>
+      <li><a href="careers.html">careers</a></li>
+    </ul>
+    <div class="nav-status">
+      <div class="nav-dot"></div>
+      <span>12 questions</span>
+    </div>
+  </nav>
+
+  <div class="page-wrap">
+
+    <div class="quiz-hero">
+      <h1>test yourself</h1>
+      <p>12 questions covering AI, cybersecurity, malware, deepfakes, and the future.</p>
+    </div>
+
+    <div class="quiz-wrap">
+
+      <!-- Progress bar -->
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progressBar"></div>
+      </div>
+      <div class="progress-text" id="progressText">question 1 of 12</div>
+
+      <!-- Question card — filled by JavaScript -->
+      <div class="question-card" id="questionCard">
+        <span class="question-num" id="questionNum">Q 01</span>
+        <div class="question-text" id="questionText"></div>
+        <div class="options-list" id="optionsList"></div>
+        <div class="feedback" id="feedback"></div>
+        <button class="next-btn" id="nextBtn" onclick="nextQuestion()">next question →</button>
+      </div>
+
+      <!-- Result screen — hidden until quiz ends -->
+      <div class="result-screen" id="resultScreen">
+        <div class="result-score" id="resultScore"></div>
+        <div class="result-label">out of 12 questions</div>
+        <p class="result-msg" id="resultMsg"></p>
+        <button class="restart-btn" onclick="restartQuiz()">try again →</button>
+      </div>
+
+    </div>
+  </div>
+
+  <footer>
+    <span>darkside · aiml · chitkara university · vaibhav · sujal</span>
+    <a href="topics.html">topics →</a>
+  </footer>
+
+  <script>
+    /* ======================================================
+       CURSOR (same as all other pages)
+    ====================================================== */
+    const c = document.getElementById("cursor");
+    const r = document.getElementById("cursorRing");
+    let mx = 0, my = 0, rx = 0, ry = 0;
+    document.addEventListener("mousemove", function(e) {
+      mx = e.clientX;
+      my = e.clientY;
+    });
+    function cursorLoop() {
+      c.style.left = mx + "px";
+      c.style.top  = my + "px";
+      rx += (mx - rx) * 0.12;
+      ry += (my - ry) * 0.12;
+      r.style.left = rx + "px";
+      r.style.top  = ry + "px";
+      requestAnimationFrame(cursorLoop);
+    }
+    cursorLoop();
+
+    /* ======================================================
+       QUIZ DATA
+       Each question has:
+         q       — the question text
+         options — array of 4 answer choices
+         answer  — index of the correct option (0-based)
+         fact    — short explanation shown after answering
+    ====================================================== */
+    var questions = [
+      {
+        q: "What does AI stand for?",
+        options: ["Automated Internet", "Artificial Intelligence", "Advanced Integration", "Algorithmic Input"],
+        answer: 1,
+        fact: "AI stands for Artificial Intelligence — the ability of a machine to perform tasks that normally require human thinking, like recognising images or understanding language."
+      },
+      {
+        q: "Which technique does modern AI mainly use to learn from data?",
+        options: ["Hard-coded rules", "Machine Learning", "Manual programming", "Copy-paste from the internet"],
+        answer: 1,
+        fact: "Machine Learning is the core technique. Instead of writing rules, we show the system thousands of examples and it figures out the patterns itself."
+      },
+      {
+        q: "What are the three principles of the CIA triad in cybersecurity?",
+        options: ["Control, Identity, Access", "Confidentiality, Integrity, Availability", "Code, Inspect, Authorise", "Copy, Index, Archive"],
+        answer: 1,
+        fact: "The CIA triad stands for Confidentiality (only right people see data), Integrity (data is not changed without permission), and Availability (systems work when needed)."
+      },
+      {
+        q: "What percentage of cybersecurity breaches involve human error?",
+        options: ["25%", "50%", "75%", "95%"],
+        answer: 3,
+        fact: "Studies show 95% of breaches involve human error — not clever hacking. Simple habits like strong passwords and not clicking suspicious links stop most attacks."
+      },
+      {
+        q: "What does ransomware do to your computer?",
+        options: ["Deletes your files permanently", "Encrypts your files and demands payment to unlock them", "Slows down your internet", "Sends spam emails from your account"],
+        answer: 1,
+        fact: "Ransomware encrypts all your files so you cannot access them, then demands a ransom payment (usually in cryptocurrency) to get the decryption key."
+      },
+      {
+        q: "What is phishing?",
+        options: ["A type of firewall attack", "A trick to make you reveal your credentials by pretending to be a trusted source", "Software that hides inside other programs", "A way to speed up internet connections"],
+        answer: 1,
+        fact: "Phishing attacks pretend to be your bank, email provider, or a colleague to trick you into entering your username and password on a fake website."
+      },
+      {
+        q: "What does SIEM stand for in cybersecurity defence?",
+        options: ["Secure Internet Exchange Module", "Security Information and Event Management", "System Intelligence and Error Monitoring", "Scripted Intrusion and Evasion Method"],
+        answer: 1,
+        fact: "SIEM (Security Information and Event Management) systems collect logs from across a network and use machine learning to detect unusual patterns that might signal an attack."
+      },
+      {
+        q: "How long does it take on average to detect a breach WITHOUT AI-powered monitoring?",
+        options: ["24 hours", "30 days", "280 days", "2 years"],
+        answer: 2,
+        fact: "Without AI, attackers stay hidden inside systems for an average of 280 days before discovery. With AI-powered monitoring, this drops to under 24 hours."
+      },
+      {
+        q: "What AI technique is mainly used to create deepfakes?",
+        options: ["Decision Trees", "Generative Adversarial Networks (GANs)", "Linear Regression", "K-Nearest Neighbours"],
+        answer: 1,
+        fact: "GANs (Generative Adversarial Networks) use two competing AI systems: one creates fake content, the other judges how realistic it is. Over millions of rounds the result becomes indistinguishable from real footage."
+      },
+      {
+        q: "How much money was lost in the famous 2024 Hong Kong deepfake fraud case?",
+        options: ["$250,000", "$2.5 million", "$25 million", "$250 million"],
+        answer: 2,
+        fact: "A finance worker in Hong Kong transferred $25 million after a deepfake video call that convincingly impersonated his company's CFO — with other 'colleagues' also present on the call."
+      },
+      {
+        q: "What threat does quantum computing pose to current encryption?",
+        options: ["It makes encryption faster", "It could break current encryption standards like RSA-2048 in minutes", "It has no effect on encryption", "It only affects wireless networks"],
+        answer: 1,
+        fact: "A powerful quantum computer could break RSA-2048 encryption (used to secure most of the internet) in minutes. This is why NIST finalised the first post-quantum cryptography standards in 2024."
+      },
+      {
+        q: "What does 2FA stand for and why is it important?",
+        options: ["Two-Factor Authentication — adds a second check so stolen passwords alone are not enough", "Two-File Access — lets you open two files at once", "Twice-Fast Algorithm — speeds up login", "Two-Firewall Architecture — doubles network protection"],
+        answer: 0,
+        fact: "Two-Factor Authentication (2FA) means you need two forms of verification to log in — usually your password plus a code sent to your phone. Even if someone steals your password, they still cannot get in."
+      }
+    ];
+
+    /* ======================================================
+       QUIZ STATE
+       These variables track where we are in the quiz
+    ====================================================== */
+    var currentIndex = 0;   // which question we are on (0 to 11)
+    var score = 0;           // how many correct answers
+
+    /* ======================================================
+       showQuestion()
+       This function uses the DOM to display the current question.
+       DOM = Document Object Model: JavaScript can find HTML
+       elements by their id and change their content.
+    ====================================================== */
+    function showQuestion() {
+      var q = questions[currentIndex];   // get current question object
+
+      // Update progress bar width
+      var percent = (currentIndex / questions.length) * 100;
+      document.getElementById("progressBar").style.width = percent + "%";
+
+      // Update progress text
+      document.getElementById("progressText").textContent =
+        "question " + (currentIndex + 1) + " of " + questions.length;
+
+      // Update question number label
+      var numLabel = (currentIndex + 1 < 10) ? "Q 0" + (currentIndex + 1) : "Q " + (currentIndex + 1);
+      document.getElementById("questionNum").textContent = numLabel;
+
+      // Set question text
+      document.getElementById("questionText").textContent = q.q;
+
+      // Clear old options and feedback
+      document.getElementById("optionsList").innerHTML = "";
+      document.getElementById("feedback").style.display = "none";
+      document.getElementById("feedback").textContent = "";
+      document.getElementById("nextBtn").style.display = "none";
+
+      // Create one button for each answer option
+      for (var i = 0; i < q.options.length; i++) {
+        var btn = document.createElement("button");   // create a <button> element
+        btn.className = "option-btn";
+        btn.textContent = q.options[i];
+        btn.setAttribute("data-index", i);            // store option index on the button
+        btn.onclick = checkAnswer;                    // when clicked, run checkAnswer()
+        document.getElementById("optionsList").appendChild(btn);  // add to the page
+      }
+    }
+
+    /* ======================================================
+       checkAnswer()
+       Called when the user clicks an answer button.
+       'this' refers to the button that was clicked.
+    ====================================================== */
+    function checkAnswer() {
+      var chosen = parseInt(this.getAttribute("data-index"));  // which option did user pick?
+      var correct = questions[currentIndex].answer;             // which option is right?
+
+      // Disable all buttons so user cannot click again
+      var allButtons = document.querySelectorAll(".option-btn");
+      for (var i = 0; i < allButtons.length; i++) {
+        allButtons[i].disabled = true;
+      }
+
+      // Highlight correct and wrong
+      if (chosen === correct) {
+        this.classList.add("correct");   // green
+        score = score + 1;               // add to score
+      } else {
+        this.classList.add("wrong");     // red for what they picked
+        allButtons[correct].classList.add("correct");  // green for the right answer
+      }
+
+      // Show the explanation
+      var feedbackEl = document.getElementById("feedback");
+      feedbackEl.textContent = questions[currentIndex].fact;
+      feedbackEl.style.display = "block";
+
+      // Show the Next button
+      document.getElementById("nextBtn").style.display = "inline-block";
+    }
+
+    /* ======================================================
+       nextQuestion()
+       Called when the user clicks "next question"
+    ====================================================== */
+    function nextQuestion() {
+      currentIndex = currentIndex + 1;   // move to next question
+
+      if (currentIndex < questions.length) {
+        showQuestion();   // show next question
+      } else {
+        showResult();     // all questions done — show results
+      }
+    }
+
+    /* ======================================================
+       showResult()
+       Hides the question card and shows the results screen
+    ====================================================== */
+    function showResult() {
+      // Hide the question card
+      document.getElementById("questionCard").style.display = "none";
+
+      // Fill in progress bar to 100%
+      document.getElementById("progressBar").style.width = "100%";
+      document.getElementById("progressText").textContent = "quiz complete";
+
+      // Show result screen
+      var resultEl = document.getElementById("resultScreen");
+      resultEl.style.display = "block";
+
+      // Show score
+      document.getElementById("resultScore").textContent = score + " / " + questions.length;
+
+      // Pick a message based on score
+      var msg = "";
+      if (score >= 10) {
+        msg = "excellent! you have a strong grasp of AI and cybersecurity. keep exploring.";
+      } else if (score >= 7) {
+        msg = "good work! you know the fundamentals. re-read the topics page to fill in the gaps.";
+      } else if (score >= 4) {
+        msg = "not bad for a start. go through the topics page and try again.";
+      } else {
+        msg = "this is just the beginning. read through all six topics and come back.";
+      }
+      document.getElementById("resultMsg").textContent = msg;
+    }
+
+    /* ======================================================
+       restartQuiz()
+       Resets everything back to question 1
+    ====================================================== */
+    function restartQuiz() {
+      currentIndex = 0;
+      score = 0;
+      document.getElementById("resultScreen").style.display = "none";
+      document.getElementById("questionCard").style.display = "block";
+      showQuestion();
+    }
+
+    /* ======================================================
+       START — show the first question when the page loads
+    ====================================================== */
+    showQuestion();
+  </script>
+</body>
+</html>

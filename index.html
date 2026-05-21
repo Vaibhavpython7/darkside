@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Darkside — AI & Cybersecurity</title>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    .hero-full {
+      min-height: calc(100vh - 48px);
+      display: grid; grid-template-columns: 1.1fr 0.9fr;
+      border: 1px solid var(--border); margin-bottom: 1px;
+      position: relative; overflow: hidden;
+    }
+    .hero-full::after {
+      content: 'DS';
+      position: absolute; bottom: -30px; right: 30px;
+      font-size: 240px; font-weight: 400; letter-spacing: -12px;
+      color: rgba(255,255,255,0.012); pointer-events: none;
+      line-height: 1; user-select: none;
+    }
+    .hero-full .hero-left {
+      display: flex; flex-direction: column; justify-content: center;
+      padding: 80px 56px; border-right: 1px solid var(--border);
+    }
+    .hero-full .hero-title { font-size: 64px; }
+    .hero-full .hero-right {
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: 80px 52px; background: rgba(255,255,255,0.01);
+    }
+    .hero-scroll-hint {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 10px; color: var(--muted); letter-spacing: 2px;
+      margin-top: 40px; animation: nudge 2s ease-in-out infinite;
+    }
+    .hero-scroll-hint::before {
+      content: ''; display: block; width: 1px; height: 32px;
+      background: linear-gradient(to bottom, transparent, var(--muted));
+    }
+    @keyframes nudge { 0%,100%{transform:translateY(0)} 50%{transform:translateY(5px)} }
+
+    .ticker-wrap {
+      border: 1px solid var(--border); border-top: none;
+      overflow: hidden; height: 34px; margin-bottom: 1px;
+      display: flex; align-items: center; background: rgba(168,184,255,0.04);
+    }
+    .ticker-label {
+      flex-shrink: 0; padding: 0 16px;
+      font-size: 10px; letter-spacing: 2px; color: var(--accent);
+      border-right: 1px solid var(--border); height: 100%;
+      display: flex; align-items: center; white-space: nowrap;
+    }
+    .ticker-track {
+      display: flex; animation: tickerScroll 28s linear infinite; white-space: nowrap;
+    }
+    .ticker-track span { font-size: 10px; color: var(--muted); letter-spacing: 1px; padding: 0 40px; }
+    .ticker-track span::before { content: '//  '; color: rgba(168,184,255,0.3); }
+    @keyframes tickerScroll { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+    .pull-quote-band {
+      border: 1px solid var(--border); border-top: none;
+      padding: 56px 56px; margin-bottom: 1px;
+      position: relative; overflow: hidden; background: rgba(168,184,255,0.025);
+    }
+    .pull-quote-band::before {
+      content: '"'; position: absolute; top: -20px; left: 36px;
+      font-size: 180px; color: rgba(168,184,255,0.07);
+      font-family: Georgia, serif; line-height: 1; pointer-events: none;
+    }
+    .pull-quote-band blockquote {
+      font-size: 22px; color: var(--bright); font-style: italic;
+      line-height: 1.6; max-width: 720px; position: relative; z-index: 1; margin-bottom: 20px;
+    }
+    .pull-quote-band cite { font-size: 10px; color: var(--muted); font-style: normal; letter-spacing: 2px; }
+
+    .spotlight-row {
+      display: grid; grid-template-columns: 1fr 1fr 1fr;
+      border: 1px solid var(--border); border-top: none; margin-bottom: 1px;
+    }
+    .spotlight-cell {
+      padding: 48px 36px; border-right: 1px solid var(--border);
+      position: relative; overflow: hidden; transition: background 0.3s;
+    }
+    .spotlight-cell:last-child { border-right: none; }
+    .spotlight-cell:hover { background: rgba(168,184,255,0.04); }
+    .spotlight-big {
+      font-size: 56px; color: var(--bright); display: block;
+      letter-spacing: -3px; line-height: 1; margin-bottom: 14px;
+      transition: color 0.25s, text-shadow 0.25s;
+    }
+    .spotlight-cell:hover .spotlight-big { color: var(--accent); text-shadow: 0 0 40px rgba(168,184,255,0.35); }
+    .spotlight-label { font-size: 11px; color: var(--muted); letter-spacing: 1px; margin-bottom: 10px; display: block; }
+    .spotlight-desc  { font-size: 12px; color: var(--soft); line-height: 1.75; }
+    .spotlight-cell::after {
+      content: attr(data-icon); position: absolute; bottom: 16px; right: 20px;
+      font-size: 40px; opacity: 0.07; pointer-events: none;
+    }
+
+    .feature-strip {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      border: 1px solid var(--border); border-top: none; margin-bottom: 1px;
+    }
+    .feature-block {
+      padding: 40px 36px; border-right: 1px solid var(--border);
+      position: relative; overflow: hidden; transition: background 0.25s;
+    }
+    .feature-block:last-child { border-right: none; }
+    .feature-block:hover { background: var(--card-hover); }
+    .feature-num { font-size: 10px; color: rgba(168,184,255,0.4); letter-spacing: 2px; display: block; margin-bottom: 20px; }
+    .feature-heading { font-size: 16px; color: var(--bright); margin-bottom: 12px; letter-spacing: -0.3px; line-height: 1.3; }
+    .feature-body { font-size: 12px; color: var(--soft); line-height: 1.85; }
+    .feature-link {
+      display: inline-block; margin-top: 20px;
+      font-size: 10px; color: var(--muted); letter-spacing: 1.5px; transition: color 0.2s;
+    }
+    .feature-link:hover { color: var(--accent); }
+
+    .marquee-divider {
+      border: 1px solid var(--border); border-top: none;
+      height: 40px; overflow: hidden; margin-bottom: 1px; display: flex; align-items: center;
+    }
+    .marquee-inner { display: flex; animation: marqueeRoll 20s linear infinite; white-space: nowrap; }
+    .marquee-inner span { font-size: 10px; color: rgba(255,255,255,0.08); letter-spacing: 4px; text-transform: uppercase; padding: 0 32px; }
+    @keyframes marqueeRoll { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+    .timeline-section {
+      border: 1px solid var(--border); border-top: none; padding: 0; margin-bottom: 1px;
+    }
+    .timeline-header {
+      padding: 14px 28px; border-bottom: 1px solid var(--border);
+      font-size: 10px; color: var(--muted); letter-spacing: 2px;
+      display: flex; justify-content: space-between;
+    }
+    .timeline-row { display: grid; grid-template-columns: repeat(5, 1fr); }
+    .timeline-item {
+      padding: 28px 24px; border-right: 1px solid var(--border);
+      position: relative; transition: background 0.25s;
+    }
+    .timeline-item:last-child { border-right: none; }
+    .timeline-item:hover { background: var(--card-hover); }
+    .timeline-year { font-size: 20px; color: rgba(168,184,255,0.6); display: block; margin-bottom: 10px; letter-spacing: -0.5px; }
+    .timeline-event { font-size: 11px; color: var(--soft); line-height: 1.75; }
+    .timeline-item::after {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, var(--accent), transparent);
+      opacity: 0; transition: opacity 0.3s;
+    }
+    .timeline-item:hover::after { opacity: 1; }
+
+    .terminal-box {
+      border: 1px solid var(--border); border-top: none;
+      background: rgba(255,255,255,0.015);
+      padding: 32px 36px; margin-bottom: 1px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 36px;
+    }
+    .terminal-col-label { font-size: 10px; color: var(--accent); letter-spacing: 2px; margin-bottom: 14px; display: block; }
+    .terminal-line { font-size: 12px; color: var(--soft); line-height: 1.9; display: flex; gap: 10px; }
+    .terminal-line::before { content: '>'; color: rgba(168,184,255,0.4); flex-shrink:0; }
+    .terminal-lines { display: flex; flex-direction: column; gap: 4px; }
+
+    .cta-row {
+      border: 1px solid var(--border); border-top: none;
+      display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 1px; margin-bottom: 1px;
+    }
+    .cta-block {
+      padding: 48px 48px; position: relative; overflow: hidden;
+      display: flex; flex-direction: column; justify-content: space-between;
+      min-height: 180px; transition: background 0.25s;
+    }
+    .cta-block { border-right: 1px solid var(--border); }
+    .cta-block:last-child { border-right: none; }
+    .cta-block:hover { background: var(--card-hover); }
+    .cta-heading { font-size: 20px; color: var(--bright); letter-spacing: -0.5px; margin-bottom: 10px; }
+    .cta-sub { font-size: 12px; color: var(--soft); line-height: 1.7; max-width: 320px; }
+    .cta-btn {
+      display: inline-block; margin-top: 28px; padding: 10px 24px;
+      border: 1px solid rgba(255,255,255,0.12); color: var(--bright);
+      font-size: 11px; letter-spacing: 1.5px; width: fit-content;
+      transition: border-color 0.25s, background 0.25s, box-shadow 0.25s, color 0.25s;
+    }
+    .cta-btn:hover {
+      border-color: var(--accent); background: rgba(168,184,255,0.06);
+      box-shadow: 0 0 20px rgba(168,184,255,0.08); color: var(--accent);
+    }
+
+    .hero-right-para { font-size: 12px; color: var(--soft); line-height: 1.85; margin-bottom: 18px; }
+    .nav-inline-link {
+      color: var(--muted); font-size: 12px; letter-spacing: 1px;
+      display: flex; justify-content: space-between;
+      padding: 12px 0; border-bottom: 1px solid var(--border);
+      transition: color 0.2s;
+    }
+    .nav-inline-link.active { color: var(--bright); }
+    .nav-inline-link:last-child { border-bottom: none; }
+
+    @media (max-width: 960px) {
+      .hero-full { grid-template-columns: 1fr; min-height: auto; }
+      .hero-full .hero-left { padding: 60px 24px 40px; border-right: none; border-bottom: 1px solid var(--border); }
+      .hero-full .hero-title { font-size: 38px; }
+      .hero-full .hero-right { padding: 36px 24px; }
+      .spotlight-row, .feature-strip, .terminal-box, .cta-row { grid-template-columns: 1fr 1fr; }
+      .feature-block, .cta-block:first-child { border-right: none; border-bottom: 1px solid var(--border); }
+      .timeline-row { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <div class="star-layer star-layer-1"></div>
+  <div class="star-layer star-layer-2"></div>
+  <div class="star-layer star-layer-3"></div>
+  <div class="meteors">
+    <div class="meteor"></div><div class="meteor"></div><div class="meteor"></div>
+    <div class="meteor"></div><div class="meteor"></div><div class="meteor"></div>
+    <div class="meteor"></div><div class="meteor"></div><div class="meteor"></div>
+    <div class="meteor"></div><div class="meteor"></div><div class="meteor"></div>
+  </div>
+
+  <nav>
+    <a href="index.html" class="nav-logo">dark<span>side</span></a>
+    <ul class="nav-links">
+      <li><a href="index.html" class="active">home</a></li>
+      <li><a href="topics.html">topics</a></li>
+      <li><a href="inspiration.html">inspiration</a></li>
+      <li><a href="team.html">team</a></li>
+      <li><a href="contact.html">contact</a></li>
+      <li><a href="quiz.html">quiz</a></li>
+      <li><a href="glossary.html">glossary</a></li>
+      <li><a href="careers.html">careers</a></li>
+    </ul>
+    <div class="nav-status">
+      <div class="nav-dot"></div>
+      <span>phase 01 / html+css</span>
+    </div>
+  </nav>
+
+  <div class="page-wrap">
+
+    <!-- FULL-VIEWPORT HERO -->
+    <div class="hero-full">
+      <div class="hero-left">
+        <div class="hero-eyebrow">ai & cybersecurity project</div>
+        <h1 class="hero-title">the digital<span>frontier.</span></h1>
+        <p class="hero-eyebrow-note" style="font-size:12px;color:var(--accent);letter-spacing:1px;margin-bottom:10px;display:block;">a student guide to make AI &amp; cybersecurity understandable for everyone.</p>
+        <p class="hero-desc">
+          artificial intelligence and cybersecurity are the two most important technologies shaping the world right now. this project explores both — how AI works, how threats evolve, and why it matters to you as a student, a professional, or a citizen.
+        </p>
+        <div class="tags">
+          <span class="tag">artificial intelligence</span>
+          <span class="tag">cybersecurity</span>
+          <span class="tag">machine learning</span>
+          <span class="tag">deepfakes</span>
+          <span class="tag">the future</span>
+        </div>
+        <div class="hero-scroll-hint">scroll to explore</div>
+      </div>
+      <div class="hero-right">
+        <div>
+          <div class="hero-right-label">about this project</div>
+          <p class="hero-right-para">a group project by two students from the AIML program at chitkara university, rajpura. built for our web development course — first evaluation covers HTML & CSS, second adds JavaScript.</p>
+          <p class="hero-right-para" style="margin-bottom:0;">we picked AI and cybersecurity because they are the fields we are studying — and because they genuinely matter to everyone, not just engineers.</p>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:0;">
+          <div style="font-size:10px;color:var(--muted);letter-spacing:2px;border-top:1px solid var(--border);padding-top:20px;margin-bottom:4px;">navigate</div>
+          <a href="topics.html" class="nav-inline-link active">topics <span>→</span></a>
+          <a href="inspiration.html" class="nav-inline-link">inspiration <span>→</span></a>
+          <a href="quiz.html" class="nav-inline-link">quiz <span>→</span></a>
+          <a href="glossary.html" class="nav-inline-link">glossary <span>→</span></a>
+          <a href="careers.html" class="nav-inline-link">careers <span>→</span></a>
+          <a href="contact.html" class="nav-inline-link" style="border-bottom:none;">contact us <span>→</span></a>
+        </div>
+      </div>
+    </div>
+
+    <!-- TICKER -->
+    <div class="ticker-wrap">
+      <div class="ticker-label">live threats</div>
+      <div class="ticker-track">
+        <span>3.5 billion cyberattacks detected daily</span>
+        <span>AI models now write working malware</span>
+        <span>$25M lost in a single deepfake fraud call</span>
+        <span>95% of breaches caused by human error</span>
+        <span>quantum computing will threaten AES-256 within a decade</span>
+        <span>ransomware hit 66% of organisations in 2023</span>
+        <span>India ranks 3rd globally in cybercrime incidents</span>
+        <span>average data breach cost in India: ₹17.9 crore (2024)</span>
+        <span>1 cyberattack every 39 seconds worldwide</span>
+        <span>AI-generated phishing emails have 30% higher click rate</span>
+        <span>3.5 billion cyberattacks detected daily</span>
+        <span>AI models now write working malware</span>
+        <span>$25M lost in a single deepfake fraud call</span>
+        <span>95% of breaches caused by human error</span>
+        <span>quantum computing will threaten AES-256 within a decade</span>
+        <span>ransomware hit 66% of organisations in 2023</span>
+        <span>India ranks 3rd globally in cybercrime incidents</span>
+        <span>average data breach cost in India: ₹17.9 crore (2024)</span>
+        <span>1 cyberattack every 39 seconds worldwide</span>
+        <span>AI-generated phishing emails have 30% higher click rate</span>
+      </div>
+    </div>
+
+    <!-- STATS -->
+    <div class="stat-grid">
+      <div class="stat-cell">
+        <span class="stat-num">3.5B</span>
+        <span class="stat-label">cyberattacks per day</span>
+      </div>
+      <div class="stat-cell">
+        <span class="stat-num">$8T</span>
+        <span class="stat-label">cybercrime cost in 2023</span>
+      </div>
+      <div class="stat-cell">
+        <span class="stat-num">95%</span>
+        <span class="stat-label">breaches caused by human error</span>
+      </div>
+      <div class="stat-cell">
+        <span class="stat-num">8</span>
+        <span class="stat-label">pages in this project</span>
+      </div>
+    </div>
+
+    <!-- PULL QUOTE -->
+    <div class="pull-quote-band">
+      <blockquote>
+        "the question is not whether AI will change cybersecurity — it already has. the question is whether we are paying attention fast enough."
+      </blockquote>
+      <cite>theme of this project — darkside, 2025</cite>
+    </div>
+
+    <!-- SPOTLIGHT STATS -->
+    <div class="label-row">
+      <span class="label">the scale of the problem</span>
+    </div>
+    <div class="spotlight-row">
+      <div class="spotlight-cell" data-icon="🔐">
+        <span class="spotlight-big">$8T</span>
+        <span class="spotlight-label">total cybercrime cost — 2023</span>
+        <p class="spotlight-desc">if cybercrime were a country, it would be the third largest economy in the world, behind only the US and China. this number grows by roughly 15% every year and shows no sign of slowing down.</p>
+      </div>
+      <div class="spotlight-cell" data-icon="🦠">
+        <span class="spotlight-big">66%</span>
+        <span class="spotlight-label">organisations hit by ransomware in 2023</span>
+        <p class="spotlight-desc">more than two thirds of all surveyed organisations were successfully hit by a ransomware attack last year. average recovery cost: $1.82 million — not counting ransom payments themselves.</p>
+      </div>
+      <div class="spotlight-cell" data-icon="🧠">
+        <span class="spotlight-big">280d</span>
+        <span class="spotlight-label">average time to detect a breach</span>
+        <p class="spotlight-desc">without AI-powered detection, attackers stay hidden inside systems for an average of 280 days before discovery. AI has pushed this down to under 24 hours in organisations that use it.</p>
+      </div>
+    </div>
+
+    <!-- WHAT WE COVER -->
+    <div class="label-row">
+      <span class="label">what we cover</span>
+      <a href="topics.html" class="label-link">see all topics →</a>
+    </div>
+    <div class="three-col">
+      <div class="c-card" data-num="01">
+        <span class="c-card-icon">🤖</span>
+        <div class="c-card-title">What is AI?</div>
+        <span class="c-card-sub">machine learning · neural networks</span>
+        <p class="c-card-body">how machines learn, make decisions, and why AI is reshaping industries faster than anyone expected.</p>
+      </div>
+      <div class="c-card" data-num="02">
+        <span class="c-card-icon">🔐</span>
+        <div class="c-card-title">Cybersecurity Basics</div>
+        <span class="c-card-sub">confidentiality · integrity · availability</span>
+        <p class="c-card-body">what it means to be secure online — and the habits that protect you from most attacks.</p>
+      </div>
+      <div class="c-card" data-num="03">
+        <span class="c-card-icon">🦠</span>
+        <div class="c-card-title">Malware & Threats</div>
+        <span class="c-card-sub">ransomware · phishing · spyware</span>
+        <p class="c-card-body">the most common cyberattacks explained clearly so you can recognise them before it's too late.</p>
+      </div>
+      <div class="c-card" data-num="04">
+        <span class="c-card-icon">🧠</span>
+        <div class="c-card-title">AI in Cyber Defence</div>
+        <span class="c-card-sub">anomaly detection · real-time response</span>
+        <p class="c-card-body">how AI systems flag threats in real time and help teams respond before damage is done.</p>
+      </div>
+      <div class="c-card" data-num="05">
+        <span class="c-card-icon">⚠️</span>
+        <div class="c-card-title">Deepfakes & Misuse</div>
+        <span class="c-card-sub">generated media · fraud · disinformation</span>
+        <p class="c-card-body">how AI-generated media is weaponised for fraud and manipulation — and a real $25M example.</p>
+      </div>
+      <div class="c-card" data-num="06">
+        <span class="c-card-icon">🌐</span>
+        <div class="c-card-title">The Future</div>
+        <span class="c-card-sub">quantum computing · autonomous defence</span>
+        <p class="c-card-body">where AI and cybersecurity are headed — and what that means for the world we're building.</p>
+      </div>
+    </div>
+
+    <!-- MARQUEE DIVIDER -->
+    <div class="marquee-divider">
+      <div class="marquee-inner">
+        <span>artificial intelligence</span><span>machine learning</span><span>neural networks</span><span>cybersecurity</span><span>ransomware</span><span>deepfakes</span><span>quantum computing</span><span>anomaly detection</span><span>phishing</span><span>the future</span>
+        <span>artificial intelligence</span><span>machine learning</span><span>neural networks</span><span>cybersecurity</span><span>ransomware</span><span>deepfakes</span><span>quantum computing</span><span>anomaly detection</span><span>phishing</span><span>the future</span>
+      </div>
+    </div>
+
+    <!-- THE TWO SIDES -->
+    <div class="label-row">
+      <span class="label">the two sides</span>
+    </div>
+    <div class="feature-strip">
+      <div class="feature-block">
+        <span class="feature-num">side 01</span>
+        <div class="feature-heading">artificial intelligence</div>
+        <p class="feature-body">AI is not one thing — it is a family of techniques. machine learning trains systems on data. neural networks mimic the brain's structure. large language models learn from billions of text samples to generate human language. the core idea: instead of programming rules, you show the system examples, and it figures out the patterns itself.</p>
+        <a href="topics.html" class="feature-link">read more about AI →</a>
+      </div>
+      <div class="feature-block">
+        <span class="feature-num">side 02</span>
+        <div class="feature-heading">cybersecurity</div>
+        <p class="feature-body">cybersecurity is the practice of protecting systems, networks, and data from digital attacks. it rests on three principles — confidentiality, integrity, and availability. the field covers everything from password hygiene to nation-state attacks on critical infrastructure. most people underestimate it until something goes wrong.</p>
+        <a href="topics.html" class="feature-link">read more about cybersecurity →</a>
+      </div>
+      <div class="feature-block">
+        <span class="feature-num">side 03</span>
+        <div class="feature-heading">where they collide</div>
+        <p class="feature-body">AI and cybersecurity are increasingly inseparable. attackers use AI to write malware, craft convincing phishing emails, and find vulnerabilities faster than any human. defenders use AI to detect threats in milliseconds, model normal behaviour, and automate responses. the same tools sit on both sides of the line.</p>
+        <a href="topics.html" class="feature-link">read about AI in defence →</a>
+      </div>
+    </div>
+
+    <!-- TIMELINE -->
+    <div class="label-row">
+      <span class="label">how we got here</span>
+    </div>
+    <div class="timeline-section">
+      <div class="timeline-header">
+        <span>key moments in AI & cybersecurity</span>
+        <span>2010 — 2024</span>
+      </div>
+      <div class="timeline-row">
+        <div class="timeline-item">
+          <span class="timeline-year">2010</span>
+          <p class="timeline-event">Stuxnet discovered — the first known cyber weapon, designed to sabotage Iranian nuclear centrifuges. the age of state-sponsored cyberattacks began.</p>
+        </div>
+        <div class="timeline-item">
+          <span class="timeline-year">2014</span>
+          <p class="timeline-event">deep learning breaks records on ImageNet. neural networks prove they can outperform humans on visual recognition, kicking off the modern AI era.</p>
+        </div>
+        <div class="timeline-item">
+          <span class="timeline-year">2017</span>
+          <p class="timeline-event">WannaCry ransomware hits 200,000+ computers in 150 countries in a single day. hospitals go offline. the global scale of cyber risk becomes undeniable.</p>
+        </div>
+        <div class="timeline-item">
+          <span class="timeline-year">2022</span>
+          <p class="timeline-event">ChatGPT launches and reaches 100 million users in 2 months. AI enters mainstream life. security teams immediately warn about AI-assisted phishing and code generation.</p>
+        </div>
+        <div class="timeline-item">
+          <span class="timeline-year">2024</span>
+          <p class="timeline-event">a finance worker in Hong Kong transfers $25M after a deepfake video call. AI-powered fraud becomes a documented, multi-million dollar crime category.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- TERMINAL -->
+    <div class="terminal-box">
+      <div>
+        <span class="terminal-col-label">// what AI is doing right now</span>
+        <div class="terminal-lines">
+          <div class="terminal-line">writing phishing emails personalised per target</div>
+          <div class="terminal-line">generating working exploit code in seconds</div>
+          <div class="terminal-line">cloning voices from 3-second audio samples</div>
+          <div class="terminal-line">creating deepfake video calls in real time</div>
+          <div class="terminal-line">finding vulnerabilities in unpatched software</div>
+        </div>
+      </div>
+      <div>
+        <span class="terminal-col-label">// how defenders are fighting back</span>
+        <div class="terminal-lines">
+          <div class="terminal-line">scanning millions of log events per second</div>
+          <div class="terminal-line">modelling baseline behaviour per user</div>
+          <div class="terminal-line">flagging anomalies before humans notice them</div>
+          <div class="terminal-line">automating incident response workflows</div>
+          <div class="terminal-line">reducing breach detection from months to hours</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- WHY IT MATTERS -->
+    <div class="label-row">
+      <span class="label">why it matters</span>
+    </div>
+    <div class="c-card-wide">
+      <div>
+        <span class="c-card-icon">🎓</span>
+        <div class="c-card-title">for students</div>
+        <p class="c-card-body">AI and cybersecurity are among the fastest-growing career paths. understanding them now puts you years ahead of people who wait until it's required.</p>
+      </div>
+      <div>
+        <span class="c-card-icon">🏢</span>
+        <div class="c-card-title">for businesses</div>
+        <p class="c-card-body">a single breach can cost millions and destroy years of trust. AI-powered tools are now accessible to businesses of every size — if they know to use them.</p>
+      </div>
+      <div>
+        <span class="c-card-icon">🌍</span>
+        <div class="c-card-title">for everyone</div>
+        <p class="c-card-body">from election security to healthcare to infrastructure — the digital decisions made today will define how safe tomorrow actually is.</p>
+      </div>
+    </div>
+
+    <!-- CTA -->
+    <div class="cta-row">
+      <div class="cta-block">
+        <div>
+          <div class="cta-heading">explore the topics</div>
+          <p class="cta-sub">six in-depth breakdowns covering AI, cybersecurity, malware, deepfakes, and the future. plain language, real stats.</p>
+        </div>
+        <a href="topics.html" class="cta-btn">go to topics →</a>
+      </div>
+      <div class="cta-block">
+        <div>
+          <div class="cta-heading">test your knowledge</div>
+          <p class="cta-sub">12 questions on AI and cybersecurity. see how much you know — and learn what you missed with explanations after each answer.</p>
+        </div>
+        <a href="quiz.html" class="cta-btn">take the quiz →</a>
+      </div>
+      <div class="cta-block">
+        <div>
+          <div class="cta-heading">career paths</div>
+          <p class="cta-sub">6 roles at the intersection of AI and cybersecurity — what they pay, who's hiring, and your roadmap as an AIML student in India.</p>
+        </div>
+        <a href="careers.html" class="cta-btn">explore careers →</a>
+      </div>
+      <div class="cta-block">
+        <div>
+          <div class="cta-heading">glossary</div>
+          <p class="cta-sub">25 key terms defined clearly — from CIA triad and LLMs to GANs, zero-day exploits, and post-quantum crypto. filterable by category.</p>
+        </div>
+        <a href="glossary.html" class="cta-btn">browse glossary →</a>
+      </div>
+    </div>
+
+  </div>
+
+  <footer>
+    <span>darkside · aiml · chitkara university · vaibhav · sujal</span>
+    <a href="glossary.html">glossary →</a>
+  </footer>
+
+  <script>
+    const c = document.getElementById("cursor");
+    const r = document.getElementById("cursorRing");
+    let mx = 0, my = 0, rx = 0, ry = 0;
+    document.addEventListener("mousemove", e => { mx = e.clientX; my = e.clientY; });
+    function loop() {
+      c.style.left = mx + "px"; c.style.top = my + "px";
+      rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12;
+      r.style.left = rx + "px"; r.style.top = ry + "px";
+      requestAnimationFrame(loop);
+    }
+    loop();
+  </script>
+</body>
+</html>

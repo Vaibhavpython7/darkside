@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Darkside — Topics</title>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    .topic-hero {
+      min-height: 40vh;
+      display: flex; flex-direction: column; justify-content: flex-end;
+      padding: 72px 56px 52px;
+      border-bottom: 1px solid var(--border);
+      position: relative; overflow: hidden;
+    }
+    .topic-hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 48px 48px; opacity: 0.35; pointer-events: none;
+    }
+    .topic-hero-inner { position: relative; z-index: 1; display: flex; align-items: flex-end; justify-content: space-between; }
+    .topic-hero h1 { font-size: 60px; font-weight: 400; color: var(--bright); letter-spacing: -2px; line-height: 1; }
+    .topic-hero p  { font-size: 14px; color: var(--muted); margin-top: 14px; max-width: 480px; line-height: 1.7; }
+    .topic-hero-meta { font-size: 10px; color: var(--muted); letter-spacing: 1px; text-align: right; }
+
+    /* full-bleed topic rows — alternating layout */
+    .topic-row {
+      display: grid; grid-template-columns: 80px 1fr 1fr;
+      border-bottom: 1px solid var(--border);
+      min-height: 220px;
+      transition: background 0.25s;
+      position: relative; overflow: hidden;
+    }
+    .topic-row:hover { background: rgba(255,255,255,0.015); }
+    .topic-row::after {
+      content: ''; position: absolute; top: 0; left: 80px; right: 0; height: 1px;
+      background: linear-gradient(90deg, var(--accent), transparent);
+      opacity: 0; transition: opacity 0.35s;
+    }
+    .topic-row:hover::after { opacity: 1; }
+
+    .topic-num {
+      display: flex; align-items: flex-start; justify-content: center;
+      padding-top: 40px;
+      font-size: 11px; color: rgba(168,184,255,0.35); letter-spacing: 2px;
+      border-right: 1px solid var(--border);
+      writing-mode: vertical-rl;
+    }
+    .topic-main {
+      padding: 40px 48px;
+      border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .topic-icon-title { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+    .topic-icon { font-size: 22px; }
+    .topic-title { font-size: 20px; color: var(--bright); letter-spacing: -0.3px; }
+    .topic-sub { font-size: 12px; color: var(--muted); letter-spacing: 1px; }
+    .topic-body { font-size: 15px; color: var(--soft); line-height: 1.85; margin-top: 16px; }
+
+    .topic-aside {
+      padding: 40px 48px;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .topic-aside-label { font-size: 12px; color: var(--muted); letter-spacing: 2px; margin-bottom: 14px; }
+    .topic-aside-stat  { font-size: 36px; color: var(--bright); letter-spacing: -1px; display: block; margin-bottom: 6px; }
+    .topic-aside-note  { font-size: 13px; color: var(--soft); line-height: 1.7; }
+    .topic-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 16px; }
+
+    /* section break band */
+    .section-band {
+      padding: 24px 56px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(168,184,255,0.02);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .section-band-text { font-size: 12px; color: var(--muted); letter-spacing: 3px; }
+    .section-band-line {
+      flex: 1; height: 1px; margin: 0 24px;
+      background: linear-gradient(90deg, var(--border), transparent);
+    }
+
+    @media (max-width: 960px) {
+      .topic-hero { padding: 56px 24px 36px; min-height: auto; }
+      .topic-hero h1 { font-size: 36px; }
+      .topic-hero-inner { flex-direction: column; align-items: flex-start; gap: 8px; }
+      .topic-row { grid-template-columns: 1fr; }
+      .topic-num { display: none; }
+      .topic-main { border-right: none; border-bottom: 1px solid var(--border); padding: 32px 24px; }
+      .topic-aside { padding: 28px 24px; }
+      .section-band { padding: 18px 24px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <div class="star-layer star-layer-1"></div>
+  <div class="star-layer star-layer-2"></div>
+  <div class="star-layer star-layer-3"></div>
+  <div class="meteors">
+    <div class="meteor"></div><div class="meteor"></div><div class="meteor"></div>
+    <div class="meteor"></div><div class="meteor"></div><div class="meteor"></div>
+    <div class="meteor"></div><div class="meteor"></div><div class="meteor"></div>
+    <div class="meteor"></div><div class="meteor"></div><div class="meteor"></div>
+  </div>
+
+  <nav>
+    <a href="index.html" class="nav-logo">dark<span>side</span></a>
+    <ul class="nav-links">
+      <li><a href="index.html">home</a></li>
+      <li><a href="topics.html" class="active">topics</a></li>
+      <li><a href="inspiration.html">inspiration</a></li>
+      <li><a href="team.html">team</a></li>
+      <li><a href="contact.html">contact</a></li>
+      <li><a href="quiz.html">quiz</a></li>
+      <li><a href="glossary.html">glossary</a></li>
+      <li><a href="careers.html">careers</a></li>
+    </ul>
+    <div class="nav-status">
+      <div class="nav-dot"></div>
+      <span>6 topics</span>
+    </div>
+  </nav>
+
+  <div class="page-wrap">
+
+    <div class="topic-hero">
+      <div class="topic-hero-inner">
+        <div>
+          <h1>topics</h1>
+          <p>ai & security, broken down simply. six topics, one big picture. same content you know — just laid out so you can actually sit with each one.</p>
+        </div>
+        <div class="topic-hero-meta">6 topics covered<br/>aiml · chitkara</div>
+      </div>
+    </div>
+
+    <div class="section-band">
+      <span class="section-band-text">all topics</span>
+      <div class="section-band-line"></div>
+      <span class="section-band-text">01 — 06</span>
+    </div>
+
+    <div class="topic-row">
+      <div class="topic-num">01</div>
+      <div class="topic-main">
+        <div>
+          <div class="topic-icon-title">
+            <span class="topic-icon">🤖</span>
+            <div>
+              <div class="topic-title">What is AI?</div>
+              <div class="topic-sub">machine learning · neural networks · LLMs</div>
+            </div>
+          </div>
+          <p class="topic-body">artificial intelligence is the ability of a computer to perform tasks that normally require human thinking — like recognising faces, translating languages, or writing code. modern AI works by learning patterns from huge amounts of data. machine learning is the core technique: instead of writing rules, we show the system thousands of examples and let it figure out the pattern itself. neural networks are inspired by the human brain — layers of connected nodes that process information. deep learning uses very large neural networks trained on massive datasets. large language models (LLMs) like ChatGPT learn from billions of sentences and can generate human-like text, answer questions, and even write code. AI is not magic — it is statistics at scale, applied very fast.</p>
+        </div>
+        <div class="topic-tags">
+          <span class="tag">machine learning</span>
+          <span class="tag">neural networks</span>
+          <span class="tag">LLMs</span>
+          <span class="tag">data</span>
+        </div>
+      </div>
+      <div class="topic-aside">
+        <div>
+          <div class="topic-aside-label">key stat</div>
+          <span class="topic-aside-stat">100M</span>
+          <p class="topic-aside-note">users ChatGPT reached in just 2 months after launch — the fastest-growing consumer application in history. AI is not coming. it's already here.</p>
+        </div>
+        <div style="margin-top:28px;padding:16px;background:rgba(168,184,255,0.07);border-left:3px solid var(--accent);">
+          <div style="font-size:10px;color:var(--accent);letter-spacing:2px;margin-bottom:8px;">did you know?</div>
+          <p style="font-size:12px;color:var(--soft);line-height:1.7;">AlphaFold, an AI by Google DeepMind, solved a 50-year-old biology problem — predicting protein structures — in a single year. scientists estimate it accelerated drug discovery by decades.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="topic-row">
+      <div class="topic-num">02</div>
+      <div class="topic-main">
+        <div>
+          <div class="topic-icon-title">
+            <span class="topic-icon">🔐</span>
+            <div>
+              <div class="topic-title">Cybersecurity Basics</div>
+              <div class="topic-sub">confidentiality · integrity · availability</div>
+            </div>
+          </div>
+          <p class="topic-body">cybersecurity is the practice of protecting computers, networks, programs, and data from digital attacks or unauthorised access. it rests on three core principles called the CIA triad: confidentiality (only the right people see data), integrity (data is not changed without permission), and availability (systems work when needed). practical security starts with simple habits — using strong and unique passwords, enabling two-factor authentication (2FA), keeping software updated, and never clicking suspicious links. encryption scrambles data so only the intended person can read it. firewalls monitor network traffic and block threats. most successful attacks do not use clever hacking — they exploit bad habits and human error.</p>
+        </div>
+        <div class="topic-tags">
+          <span class="tag">CIA triad</span>
+          <span class="tag">2FA</span>
+          <span class="tag">passwords</span>
+          <span class="tag">hygiene</span>
+        </div>
+      </div>
+      <div class="topic-aside">
+        <div>
+          <div class="topic-aside-label">key stat</div>
+          <span class="topic-aside-stat">95%</span>
+          <p class="topic-aside-note">of all cybersecurity breaches involve human error. not sophisticated exploits — just bad habits. the simplest protections stop most attacks cold.</p>
+        </div>
+        <div style="margin-top:28px;padding:16px;background:rgba(168,184,255,0.07);border-left:3px solid var(--accent);">
+          <div style="font-size:10px;color:var(--accent);letter-spacing:2px;margin-bottom:8px;">india context</div>
+          <p style="font-size:12px;color:var(--soft);line-height:1.7;">India reported over 1.4 million cybercrime cases in 2023 — a 200% increase in 3 years. the average data breach cost Indian companies &#8377;17.9 crore in 2024. India now has a dedicated Cyber Crime Coordination Centre (I4C) under the Home Ministry.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="topic-row">
+      <div class="topic-num">03</div>
+      <div class="topic-main">
+        <div>
+          <div class="topic-icon-title">
+            <span class="topic-icon">🦠</span>
+            <div>
+              <div class="topic-title">Malware & Threats</div>
+              <div class="topic-sub">ransomware · phishing · spyware · viruses</div>
+            </div>
+          </div>
+          <p class="topic-body">malware — short for malicious software — is any program designed to damage, disrupt, or gain unauthorised access to a system. viruses attach themselves to legitimate files and spread when you share them. worms spread automatically across networks without any user action. ransomware is one of the most dangerous types: it encrypts all your files and demands a ransom payment to unlock them. spyware secretly records your keystrokes, passwords, and activity. phishing attacks trick you into giving up your credentials by pretending to be a bank, email provider, or colleague. trojans disguise themselves as useful software. in 2023, ransomware hit hospitals worldwide, forcing doctors to operate on paper records. these threats happen to real people every day.</p>
+        </div>
+        <div class="topic-tags">
+          <span class="tag">ransomware</span>
+          <span class="tag">phishing</span>
+          <span class="tag">spyware</span>
+          <span class="tag">viruses</span>
+        </div>
+      </div>
+      <div class="topic-aside">
+        <div>
+          <div class="topic-aside-label">key stat</div>
+          <span class="topic-aside-stat">66%</span>
+          <p class="topic-aside-note">of organisations were hit by ransomware in 2023. average recovery cost: $1.82 million — not counting ransom payments. hospitals, schools, governments. no sector is immune.</p>
+        </div>
+        <div style="margin-top:28px;padding:16px;background:rgba(255,100,100,0.07);border-left:3px solid #ff6464;">
+          <div style="font-size:10px;color:#ff6464;letter-spacing:2px;margin-bottom:8px;">real case</div>
+          <p style="font-size:12px;color:var(--soft);line-height:1.7;">in 2017, WannaCry ransomware infected 200,000+ computers in 150 countries in a single day. it crippled the UK National Health Service — surgeries were cancelled, ambulances were diverted. it used a stolen NSA exploit called EternalBlue.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-band">
+      <span class="section-band-text">continued</span>
+      <div class="section-band-line"></div>
+      <span class="section-band-text">04 — 06</span>
+    </div>
+
+    <div class="topic-row">
+      <div class="topic-num">04</div>
+      <div class="topic-main">
+        <div>
+          <div class="topic-icon-title">
+            <span class="topic-icon">🧠</span>
+            <div>
+              <div class="topic-title">AI in Cyber Defence</div>
+              <div class="topic-sub">SIEM · anomaly detection · real-time response</div>
+            </div>
+          </div>
+          <p class="topic-body">security teams now use AI to fight back against the very tools attackers use. SIEM (Security Information and Event Management) systems collect logs from across a network and use machine learning to spot unusual patterns — a login from an unusual location, a spike in data transfer at 3am, or a user suddenly accessing files they never have before. behavioural analysis builds a baseline of what "normal" looks like for each user, so deviations trigger alerts. AI-powered tools can analyse millions of events per second, something no human team can match. breach detection time has dropped from an average of 280 days to under 24 hours in organisations that deploy these systems. automated incident response can isolate an infected machine within seconds of detection.</p>
+        </div>
+        <div class="topic-tags">
+          <span class="tag">SIEM</span>
+          <span class="tag">anomaly detection</span>
+          <span class="tag">real-time</span>
+          <span class="tag">automation</span>
+        </div>
+      </div>
+      <div class="topic-aside">
+        <div>
+          <div class="topic-aside-label">key stat</div>
+          <span class="topic-aside-stat">280d</span>
+          <p class="topic-aside-note">average time to detect a breach without AI. with AI-powered monitoring, that number drops to under 24 hours — the difference between a minor incident and a catastrophic one.</p>
+        </div>
+        <div style="margin-top:28px;padding:16px;background:rgba(109,186,138,0.07);border-left:3px solid var(--green);">
+          <div style="font-size:10px;color:var(--green);letter-spacing:2px;margin-bottom:8px;">real tool</div>
+          <p style="font-size:12px;color:var(--soft);line-height:1.7;">Darktrace, a UK cybersecurity company, uses AI to model each user's "digital DNA" — normal behaviour patterns. when someone acts out of character (even slightly), it alerts security teams within seconds. it detected a breach inside a Las Vegas casino through an unusual internet-connected fish tank thermometer.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="topic-row">
+      <div class="topic-num">05</div>
+      <div class="topic-main">
+        <div>
+          <div class="topic-icon-title">
+            <span class="topic-icon">⚠️</span>
+            <div>
+              <div class="topic-title">Deepfakes & Misuse</div>
+              <div class="topic-sub">generated media · voice cloning · fraud</div>
+            </div>
+          </div>
+          <p class="topic-body">deepfakes use AI — specifically generative adversarial networks (GANs) — to create realistic but entirely fake images, audio, and video. two AI systems compete: one generates fakes, the other judges how realistic they are. over millions of rounds, the output becomes indistinguishable from real footage. voice cloning can now replicate someone's voice from just 3 seconds of audio. in 2024, a finance worker in Hong Kong transferred $25 million after a deepfake video call that convincingly impersonated his company's CFO. deepfakes are also used to spread political disinformation, create non-consensual content, and bypass video-based identity verification. detecting them is an active and very difficult research problem.</p>
+        </div>
+        <div class="topic-tags">
+          <span class="tag">deepfakes</span>
+          <span class="tag">voice cloning</span>
+          <span class="tag">fraud</span>
+          <span class="tag">disinformation</span>
+        </div>
+      </div>
+      <div class="topic-aside">
+        <div>
+          <div class="topic-aside-label">real case</div>
+          <span class="topic-aside-stat">$25M</span>
+          <p class="topic-aside-note">lost in a single deepfake video call — Hong Kong, 2024. a finance worker was convinced he was speaking to his company's CFO. the call was entirely AI-generated.</p>
+        </div>
+        <div style="margin-top:28px;padding:16px;background:rgba(168,184,255,0.07);border-left:3px solid var(--accent);">
+          <div style="font-size:10px;color:var(--accent);letter-spacing:2px;margin-bottom:8px;">did you know?</div>
+          <p style="font-size:12px;color:var(--soft);line-height:1.7;">deepfake detection is an active research field. tools like Microsoft's Video Authenticator analyse micro-level pixel inconsistencies that are invisible to the human eye. but as generation quality improves, detection becomes exponentially harder — an arms race with no clear winner.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="topic-row">
+      <div class="topic-num">06</div>
+      <div class="topic-main">
+        <div>
+          <div class="topic-icon-title">
+            <span class="topic-icon">🌐</span>
+            <div>
+              <div class="topic-title">The Future</div>
+              <div class="topic-sub">quantum computing · autonomous defence · AI attacks</div>
+            </div>
+          </div>
+          <p class="topic-body">the next decade will reshape both attack and defence completely. on the offensive side, AI will automate vulnerability discovery — scanning millions of lines of code for weaknesses faster than any human team. personalised phishing emails will be generated at scale, perfectly mimicking a target's colleagues. on the defensive side, AI-native platforms will detect and contain threats autonomously. quantum computing poses a serious risk to current encryption: a powerful quantum computer could break RSA-2048 encryption in minutes. NIST finalised the first post-quantum cryptography standards in 2024 to prepare for this. the decisions made right now about AI governance, encryption standards, and security policy will define how safe the digital world actually is.</p>
+        </div>
+        <div class="topic-tags">
+          <span class="tag">quantum computing</span>
+          <span class="tag">autonomous defence</span>
+          <span class="tag">post-quantum crypto</span>
+          <span class="tag">AI attacks</span>
+        </div>
+      </div>
+      <div class="topic-aside">
+        <div>
+          <div class="topic-aside-label">looking ahead</div>
+          <span class="topic-aside-stat" style="font-size:24px;letter-spacing:-0.5px;">10 years</span>
+          <p class="topic-aside-note">the window before quantum computers can break current encryption. the industry is scrambling to build post-quantum cryptography before the clock runs out. NIST finalised the first standards in 2024.</p>
+        </div>
+        <div style="margin-top:28px;padding:16px;background:rgba(168,184,255,0.07);border-left:3px solid var(--accent);">
+          <div style="font-size:10px;color:var(--accent);letter-spacing:2px;margin-bottom:8px;">opportunity</div>
+          <p style="font-size:12px;color:var(--soft);line-height:1.7;">the global cybersecurity workforce gap is 4 million unfilled positions. in India alone, the demand for AI and security professionals is expected to grow by 60% by 2027. this is not just a threat landscape — it is a career landscape.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="label-row">
+      <span class="label">explore more</span>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;border:1px solid var(--border);border-top:none;margin-bottom:1px;">
+      <div style="padding:32px 40px;border-right:1px solid var(--border);">
+        <div style="font-size:11px;color:var(--accent);letter-spacing:2px;margin-bottom:10px;">test yourself</div>
+        <p style="font-size:14px;color:var(--bright);margin-bottom:10px;">take the quiz</p>
+        <p style="font-size:13px;color:var(--soft);line-height:1.7;margin-bottom:16px;">12 questions covering all six topics. see how much stuck.</p>
+        <a href="quiz.html" style="font-size:11px;color:var(--accent);letter-spacing:1px;">go to quiz →</a>
+      </div>
+      <div style="padding:32px 40px;border-right:1px solid var(--border);">
+        <div style="font-size:11px;color:var(--accent);letter-spacing:2px;margin-bottom:10px;">key terms</div>
+        <p style="font-size:14px;color:var(--bright);margin-bottom:10px;">browse the glossary</p>
+        <p style="font-size:13px;color:var(--soft);line-height:1.7;margin-bottom:16px;">25 terms defined clearly — from LLMs to zero-day exploits.</p>
+        <a href="glossary.html" style="font-size:11px;color:var(--accent);letter-spacing:1px;">go to glossary →</a>
+      </div>
+      <div style="padding:32px 40px;">
+        <div style="font-size:11px;color:var(--accent);letter-spacing:2px;margin-bottom:10px;">your future</div>
+        <p style="font-size:14px;color:var(--bright);margin-bottom:10px;">career paths</p>
+        <p style="font-size:13px;color:var(--soft);line-height:1.7;margin-bottom:16px;">roles, skills, and salaries for AIML students entering this field.</p>
+        <a href="careers.html" style="font-size:11px;color:var(--accent);letter-spacing:1px;">explore careers →</a>
+      </div>
+    </div>
+
+  </div>
+
+  <footer>
+    <span>darkside · aiml · chitkara university · vaibhav · sujal</span>
+    <a href="inspiration.html">inspiration →</a>
+  </footer>
+
+  <script>
+    const c = document.getElementById("cursor");
+    const r = document.getElementById("cursorRing");
+    let mx = 0, my = 0, rx = 0, ry = 0;
+    document.addEventListener("mousemove", e => { mx = e.clientX; my = e.clientY; });
+    function loop() {
+      c.style.left = mx + "px"; c.style.top = my + "px";
+      rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12;
+      r.style.left = rx + "px"; r.style.top = ry + "px";
+      requestAnimationFrame(loop);
+    }
+    loop();
+  </script>
+</body>
+</html>
